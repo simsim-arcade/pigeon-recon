@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>비둘기 수색대</title>
-<meta name="claude:search" content="광장에 모이를 뿌려 비둘기를 모으고, 한 마리씩 잡아 3D로 얼굴을 정면으로 마주보며 목표 물건을 물고 있는 비둘기를 찾는 병맛 3D 브라우저 게임. 그림자와 금속 반사가 있는 실사풍 보도블록 광장. 비둘기가 너무 많으면 마이크에 소리를 지르거나 소리지르기 버튼으로 아저씨 목소리 아악을 내서 쫓아낸다.">
+<meta name="claude:search" content="광장에 모이를 뿌려 비둘기를 모으고, 한 마리씩 잡아 3D로 얼굴을 정면으로 마주보며 목표 물건을 물고 있는 비둘기를 찾는 병맛 3D 브라우저 게임. 그림자와 금속 반사가 있는 실사풍 보도블록 광장. 비둘기가 너무 많으면 소리지르기 버튼으로 아저씨 목소리 아악을 내서 쫓아낸다. 소리를 켜고 하는 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -49,6 +49,8 @@ button:disabled{opacity:.5;cursor:default}
 .ov[hidden]{display:none}
 .card{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;max-width:440px;width:100%;box-shadow:0 18px 50px #0007;text-align:center;max-height:100%;overflow:auto}
 .card h2{font-size:clamp(26px,8vw,36px);margin-bottom:8px}
+.sound{margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--orange);color:#fff;font-family:"Black Han Sans",sans-serif;font-size:clamp(18px,5.4vw,22px);line-height:1.2}
+.sound small{display:block;margin-top:4px;font:clamp(12px,3.4vw,14px)/1.35 "Gowun Dodum",sans-serif;opacity:.95}
 .card ol{text-align:left;padding-left:22px;margin:10px 0 16px}
 .card .go{background:var(--orange);color:#fff;font-family:"Black Han Sans",sans-serif;font-size:22px;width:100%;box-shadow:0 4px 0 #b8420a}
 .shot{width:100%;height:min(380px,44vh);border-radius:14px;overflow:hidden;background:#2a2620;position:relative}
@@ -81,11 +83,12 @@ button:disabled{opacity:.5;cursor:default}
   <canvas id="cv" aria-label="3D 광장. 바닥을 누르면 모이를 뿌리고, 비둘기를 누르면 잡습니다."></canvas>
   <div class="ov" id="startOv"><div class="card">
     <h2>비둘기 수색대</h2>
+    <p class="sound">소리를 켜고 플레이하세요<small>푸드덕, 구구, 아저씨의 "아악~"이 게임의 절반이에요</small></p>
     <p class="muted">광장 어딘가에 수배 물건을 물고 다니는 비둘기가 있다.</p>
     <ol>
       <li>바닥을 눌러 <b>모이</b>를 뿌리면 비둘기가 몰려온다.</li>
       <li>비둘기를 눌러 <b>잡고</b>, 얼굴을 정면으로 마주보며 뭘 물었는지 확인.</li>
-      <li>꽉 차서 더 안 오면 <b>"아악~"</b>! 마이크에 소리 지르거나 버튼으로 쫓아낸다.</li>
+      <li>꽉 차서 더 안 오면 <b>소리지르기</b> 버튼(또는 스페이스바)으로 "아악~" 쫓아낸다.</li>
     </ol>
     <p class="muted">60초. 찾을 때마다 +7초, 엉뚱한 비둘기를 범인으로 지목하면 -5초.</p>
     <button class="go" id="startBtn" disabled>광장 준비 중…</button>
@@ -105,9 +108,9 @@ button:disabled{opacity:.5;cursor:default}
 </div>
 <div class="bar">
   <button class="yell" id="yellBtn">소리지르기</button>
-  <button class="ghost" id="micBtn">마이크로 지르기</button>
+  <button class="ghost" id="micBtn" hidden>마이크로 지르기</button>
   <div class="meter" id="meter"><i id="meterI"></i></div>
-  <div class="note" id="micNote">마이크를 켜면 진짜로 소리를 질러서 쫓을 수 있어요. 안 되면 버튼(또는 스페이스바)으로.</div>
+  <div class="note" id="micNote">비둘기가 너무 많으면 소리지르기! PC에서는 스페이스바도 돼요.</div>
 </div>
 <p class="foot">3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요. 비둘기, 광장, 물건은 모두 코드로 빚은 모델이라 사진 같은 실사보다는 실사풍에 가까워요. 수배 물건 8종과 60초 모드는 임시 기본값이에요.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
