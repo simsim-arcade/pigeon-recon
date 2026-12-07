@@ -339,10 +339,11 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
  scene.fog.near=d+10;scene.fog.far=d+40}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 
-function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=8+Math.floor(Math.random()*10);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
+function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=4+Math.floor(Math.random()*4);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
 function spawn(nx,nz){
- const onField=pigeons.some(p=>p.item===target&&p.state!=='out');let item=null;sinceTarget++;
- if(!onField&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=8+Math.floor(Math.random()*10)}
+ const onField=pigeons.filter(p=>p.item===target&&p.state!=='out').length;let item=null;sinceTarget++;
+ /* 수배 비둘기는 광장에 최대 두 마리, 한 마리도 없으면 더 빨리 나온다 */
+ if(onField<2&&sinceTarget>=(onField?needTarget:Math.ceil(needTarget/2))){item=target;sinceTarget=0;needTarget=4+Math.floor(Math.random()*4)}
  else if(Math.random()<.65){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:0,gz:0,state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
   size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
@@ -487,7 +488,10 @@ function listen(){an.getByteTimeDomainData(buf);let s=0;for(const v of buf){cons
 
 /* ---------- 소리 ---------- */
 let AC=null;function ensureAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
-let NB=null;const nb=()=>{if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB};
+let NB=null;const nb=()=>{if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);let b0=0,b1=0,b2=0;
+ for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.18}}return NB};
+/* 모든 효과음이 지나는 출구: 째지는 높은 음을 살짝 깎고, 겹쳐도 찢어지지 않게 압축 */
+let BUS=null;const OUT=()=>{if(!BUS){const lp=AC.createBiquadFilter(),c=AC.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;c.threshold.value=-14;c.ratio.value=4;c.attack.value=.004;c.release.value=.2;lp.connect(c).connect(AC.destination);BUS=lp}return BUS};
 function noise(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
 const snd={
  aak(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),vib=AC.createOscillator(),vg=AC.createGain(),out=AC.createGain(),sh=AC.createWaveShaper();
@@ -496,25 +500,29 @@ const snd={
   const mix=AC.createGain();o.connect(sh).connect(mix);const n=noise(1.4),ng=AC.createGain();ng.gain.value=.25;n.connect(ng).connect(mix);
   [[750,6,1],[1200,8,.7],[2500,10,.35]].forEach(([f,q,g])=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const gg=AC.createGain();gg.gain.value=g*3;mix.connect(bp).connect(gg).connect(out)});
   out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.9,t+.04);out.gain.setValueAtTime(.9,t+.2);out.gain.linearRampToValueAtTime(.15,t+.27);out.gain.linearRampToValueAtTime(1,t+.33);out.gain.setValueAtTime(1,t+.7);out.gain.exponentialRampToValueAtTime(.001,t+1.35);
-  out.connect(AC.destination);o.start(t);vib.start(t);n.start(t);o.stop(t+1.4);vib.stop(t+1.4)},
+  out.connect(OUT());o.start(t);vib.start(t);n.start(t);o.stop(t+1.4);vib.stop(t+1.4)},
  coo(angry,vol=.13){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(angry?420:330,t);o.frequency.linearRampToValueAtTime(angry?300:260,t+.45);
-  lf.frequency.value=angry?24:14;lg.gain.value=vol*.9;lf.connect(lg).connect(g.gain);g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+.5);o.connect(g).connect(AC.destination);o.start(t);lf.start(t);o.stop(t+.5);lf.stop(t+.5)},
- /* 푸드덕: 날갯짓 한 번 = 깃털이 공기를 치는 '훅'(내려치기) + 몸통 '퉁' + 올려칠 때 '사삭' */
- flap(dur=.8,rate=10,vol=.45){if(!AC)return;const t0=AC.currentTime+.01,end=t0+dur,D=AC.destination;let t=t0;
+  lf.frequency.value=angry?24:14;lg.gain.value=vol*.9;lf.connect(lg).connect(g.gain);g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+.5);o.connect(g).connect(OUT());o.start(t);lf.start(t);o.stop(t+.5);lf.stop(t+.5)},
+ /* 푸드덕: 날갯짓 한 번 = 낮은 '훅'(깃털이 공기를 미는 소리) + 몸통 '퉁' + 부드러운 '스슥'. 폰 스피커에서 째지지 않게 높은 음은 깎는다 */
+ flap(dur=.8,rate=10,vol=.45){if(!AC)return;const t0=AC.currentTime+.01,end=t0+dur,D=OUT();let t=t0;
   while(t<end){const f=1-.45*(t-t0)/dur,v=Math.max(.01,vol*f*rnd(.7,1));
-   {const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(650,1500);bp.Q.value=.8;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.08,.13));s.connect(bp).connect(g).connect(D);s.start(t,rnd(0,.8),.16)}
-   {const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(rnd(100,140),t);o.frequency.exponentialRampToValueAtTime(55,t+.07);g.gain.setValueAtTime(v*.45,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g).connect(D);o.start(t);o.stop(t+.09)}
-   {const u=t+.5/rate,s=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();hp.type='highpass';hp.frequency.value=rnd(2500,4200);
-    g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(v*.35,u+.03);g.gain.exponentialRampToValueAtTime(.0001,u+.09);s.connect(hp).connect(g).connect(D);s.start(u,rnd(0,.8),.12)}
+   {const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(320,650);bp.Q.value=.55;lp.type='lowpass';lp.frequency.value=1600;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*1.6,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.1,.15));s.connect(bp).connect(lp).connect(g).connect(D);s.start(t,rnd(0,.8),.18)}
+   {const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(rnd(85,115),t);o.frequency.exponentialRampToValueAtTime(50,t+.08);g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(D);o.start(t);o.stop(t+.1)}
+   {const u=t+.5/rate,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(900,1400);bp.Q.value=.7;
+    g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(v*.3,u+.04);g.gain.exponentialRampToValueAtTime(.0001,u+.1);s.connect(bp).connect(g).connect(D);s.start(u,rnd(0,.8),.14)}
    t+=1/rate*rnd(.85,1.15)}},
- /* 날아오를 때 날개끼리 부딪치는 '짝짝' */
- clap(){if(!AC)return;[0,.07].forEach(d=>{const t=AC.currentTime+d,s=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();hp.type='highpass';hp.frequency.value=1400;
-  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);s.connect(hp).connect(g).connect(AC.destination);s.start(t,rnd(0,.8),.05)})},
- grab(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(60,t+.09);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.11);
-  const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),h=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.6;h.gain.setValueAtTime(.25,t);h.gain.exponentialRampToValueAtTime(.0001,t+.18);s.connect(bp).connect(h).connect(AC.destination);s.start(t,rnd(0,.8),.2)},
- toss(){if(!AC)return;const t=AC.currentTime,n=noise(.15),f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=3000;g.gain.setValueAtTime(.12,t);g.gain.linearRampToValueAtTime(0,t+.15);n.connect(f).connect(g).connect(AC.destination);n.start(t)},
- win(){if(!AC)return;[523,659,784,1047].forEach((f,i)=>{const t=AC.currentTime+i*.09,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.linearRampToValueAtTime(0,t+.16);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.17)})}
+ /* 날아오를 때 날개끼리 부딪치는 둔탁한 '탁탁' */
+ clap(){if(!AC)return;[0,.07].forEach(d=>{const t=AC.currentTime+d,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.8;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(bp).connect(g).connect(OUT());s.start(t,rnd(0,.8),.06)})},
+ grab(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(60,t+.09);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g).connect(OUT());o.start(t);o.stop(t+.11);
+  const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),h=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.6;h.gain.setValueAtTime(.25,t);h.gain.exponentialRampToValueAtTime(.0001,t+.18);s.connect(bp).connect(h).connect(OUT());s.start(t,rnd(0,.8),.2)},
+ /* 모이 뿌리기: 손바닥에서 '스르륵' + 낟알이 바닥에 '토도독' (작고 둔하게) */
+ toss(){if(!AC)return;const t=AC.currentTime,D=OUT();{const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.6;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.22);s.connect(bp).connect(g).connect(D);s.start(t,rnd(0,.8),.25)}
+  for(let i=0;i<9;i++){const u=t+.18+rnd(0,.28),s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(1400,2200);bp.Q.value=2;
+   g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(rnd(.04,.09),u+.002);g.gain.exponentialRampToValueAtTime(.0001,u+.025);s.connect(bp).connect(g).connect(D);s.start(u,rnd(0,.8),.03)}},
+ win(){if(!AC)return;[523,659,784,1047].forEach((f,i)=>{const t=AC.currentTime+i*.09,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.linearRampToValueAtTime(0,t+.16);o.connect(g).connect(OUT());o.start(t);o.stop(t+.17)})}
 };
 
 /* ---------- 흐름 ---------- */
