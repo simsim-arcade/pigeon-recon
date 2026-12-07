@@ -520,15 +520,8 @@ const snd={
   [[750,6,1],[1200,8,.7],[2500,10,.35]].forEach(([f,q,g])=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const gg=AC.createGain();gg.gain.value=g*3;mix.connect(bp).connect(gg).connect(out)});
   out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.9,t+.04);out.gain.setValueAtTime(.9,t+.2);out.gain.linearRampToValueAtTime(.15,t+.27);out.gain.linearRampToValueAtTime(1,t+.33);out.gain.setValueAtTime(1,t+.7);out.gain.exponentialRampToValueAtTime(.001,t+1.35);
   {const lv=AC.createGain();lv.gain.value=.9;out.connect(lv).connect(OUT())}o.start(t);vib.start(t);n.start(t);o.stop(t+1.4);vib.stop(t+1.4)},
- /* 구구: 목에서 울리는 낮은 허밍(톱니파를 저역 통과) + 숨소리, 음절 2~3개. 맑은 사인파 떨림은 물먹은 소리처럼 들려서 뺐다 */
- coo(angry,vol=.13){if(!AC)return;vol*=2.2;const t0=AC.currentTime+.01,D=OUT();
-  const syl=angry?[[0,.32,390,290]]:[[0,.24,300,255],[.3,.15,315,270],[.5,.34,295,225]];
-  syl.forEach(([d,len,f0,f1])=>{const t=t0+d,o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();
-   o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+len);lp.type='lowpass';lp.frequency.value=angry?1300:900;lp.Q.value=.7;
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.035);g.gain.setValueAtTime(vol,t+len*.6);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-   lf.frequency.value=angry?32:22;lg.gain.value=vol*.25;lf.connect(lg).connect(g.gain);o.connect(lp).connect(g).connect(D);o.start(t);lf.start(t);o.stop(t+len+.02);lf.stop(t+len+.02);
-   const n=AC.createBufferSource(),bp=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=nb();bp.type='bandpass';bp.frequency.value=650;bp.Q.value=.8;
-   ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(vol*.35,t+.04);ng.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(bp).connect(ng).connect(D);n.start(t,rnd(0,.8),len+.02)})},
+ coo(angry,vol=.13){if(!AC)return;vol*=1.8;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(angry?420:330,t);o.frequency.linearRampToValueAtTime(angry?300:260,t+.45);
+  lf.frequency.value=angry?24:14;lg.gain.value=vol*.9;lf.connect(lg).connect(g.gain);g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+.5);o.connect(g).connect(OUT());o.start(t);lf.start(t);o.stop(t+.5);lf.stop(t+.5)},
  /* 푸드덕: 날갯짓 한 번 = 공기를 밀어내는 넓은 '훅'(잡음, 부드러운 시작) + 깃털 끝 '사락'. 음정 있는 소리는 쇳소리처럼 들려서 쓰지 않는다 */
  flap(dur=.8,rate=10,vol=.45){if(!AC)return;vol*=1.9;const t0=AC.currentTime+.01,end=t0+dur,D=OUT();let t=t0;
   while(t<end){const f=1-.45*(t-t0)/dur,v=Math.max(.01,vol*f*rnd(.7,1));
