@@ -219,10 +219,11 @@ function mesh(geo,mat,s,p,r,shadow=true){const m=new T.Mesh(geo,mat);if(s)Array.
 const TL=new T.TextureLoader(),img=f=>{const t=TL.load('tex/'+f);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
 const RT={body:img('body.jpg'),neck:img('neck.jpg'),eye:img('eye.jpg'),beak:img('beak.jpg'),feet:img('feet.jpg'),wing:img('wing.png'),prim:img('prim.png'),tail:img('tail.png')};
 RT.feet.wrapS=RT.feet.wrapT=T.RepeatWrapping;
+RT.head=img('headfeather.jpg');RT.head.wrapS=RT.head.wrapT=T.MirroredRepeatWrapping;RT.head.repeat.set(2,1.2);
 const cut={alphaTest:.5,side:T.DoubleSide};
 const RM={wing:std({map:RT.wing,...cut,roughness:.8}),prim:std({map:RT.prim,...cut,roughness:.75}),tail:std({map:RT.tail,...cut,roughness:.75}),
  neck:std({map:RT.neck,roughness:.42,metalness:.12}),eye:std({map:RT.eye,roughness:.3}),beak:std({map:RT.beak,roughness:.45}),feet:std({map:RT.feet,roughness:.55}),
- head:std({color:'#5a606a',map:headC,bumpMap:headB,bumpScale:.012,roughness:.7})};
+ head:std({map:RT.head,roughness:.7})};
 const rBodyMats={},rBodyMat=c=>rBodyMats[c]||(rBodyMats[c]=std({color:c,map:RT.body,bumpMap:bodyB,bumpScale:.012,roughness:.8,vertexColors:true}));
 /* 격자 면: 위치와 UV를 함수로 정해서 꼬리, 접은 날개깃, 펼친 날개를 사진 그대로 붙인다 */
 function grid(nx,ny,pos,uv){const P=[],U=[],I=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const a=i/nx,b=j/ny;P.push(...pos(a,b));U.push(...uv(a,b))}
