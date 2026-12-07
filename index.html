@@ -494,7 +494,7 @@ let AC=null;function ensureAudio(){try{AC=AC||new (window.AudioContext||window.w
 let NB=null;const nb=()=>{if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);let b0=0,b1=0,b2=0;
  for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.18}}return NB};
 /* 모든 효과음이 지나는 출구: 째지는 높은 음을 살짝 깎고, 겹쳐도 찢어지지 않게 압축 */
-let BUS=null;const OUT=()=>{if(!BUS){const lp=AC.createBiquadFilter(),c=AC.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;c.threshold.value=-14;c.ratio.value=4;c.attack.value=.004;c.release.value=.2;lp.connect(c).connect(AC.destination);BUS=lp}return BUS};
+let BUS=null;const OUT=()=>{if(!BUS){const lp=AC.createBiquadFilter(),c=AC.createDynamicsCompressor();lp.type='highshelf';lp.frequency.value=6000;lp.gain.value=-6;c.threshold.value=-14;c.ratio.value=4;c.attack.value=.004;c.release.value=.2;lp.connect(c).connect(AC.destination);BUS=lp}return BUS};
 function noise(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
 const snd={
  aak(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),vib=AC.createOscillator(),vg=AC.createGain(),out=AC.createGain(),sh=AC.createWaveShaper();
@@ -509,21 +509,21 @@ const snd={
  /* 푸드덕: 날갯짓 한 번 = 낮은 '훅'(깃털이 공기를 미는 소리) + 몸통 '퉁' + 부드러운 '스슥'. 폰 스피커에서 째지지 않게 높은 음은 깎는다 */
  flap(dur=.8,rate=10,vol=.45){if(!AC)return;const t0=AC.currentTime+.01,end=t0+dur,D=OUT();let t=t0;
   while(t<end){const f=1-.45*(t-t0)/dur,v=Math.max(.01,vol*f*rnd(.7,1));
-   {const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(320,650);bp.Q.value=.55;lp.type='lowpass';lp.frequency.value=1600;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*1.6,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.1,.15));s.connect(bp).connect(lp).connect(g).connect(D);s.start(t,rnd(0,.8),.18)}
-   {const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(rnd(85,115),t);o.frequency.exponentialRampToValueAtTime(50,t+.08);g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(D);o.start(t);o.stop(t+.1)}
-   {const u=t+.5/rate,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(900,1400);bp.Q.value=.7;
-    g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(v*.3,u+.04);g.gain.exponentialRampToValueAtTime(.0001,u+.1);s.connect(bp).connect(g).connect(D);s.start(u,rnd(0,.8),.14)}
+   {const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(500,1000);bp.Q.value=.6;lp.type='lowpass';lp.frequency.value=3200;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*1.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.1,.15));s.connect(bp).connect(lp).connect(g).connect(D);s.start(t,rnd(0,.8),.18)}
+   {const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(rnd(95,125),t);o.frequency.exponentialRampToValueAtTime(60,t+.05);g.gain.setValueAtTime(v*.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(D);o.start(t);o.stop(t+.1)}
+   {const u=t+.5/rate,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(1800,2600);bp.Q.value=.9;
+    g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(v*.32,u+.025);g.gain.exponentialRampToValueAtTime(.0001,u+.1);s.connect(bp).connect(g).connect(D);s.start(u,rnd(0,.8),.14)}
    t+=1/rate*rnd(.85,1.15)}},
  /* 날아오를 때 날개끼리 부딪치는 둔탁한 '탁탁' */
- clap(){if(!AC)return;[0,.07].forEach(d=>{const t=AC.currentTime+d,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.8;
+ clap(){if(!AC)return;[0,.07].forEach(d=>{const t=AC.currentTime+d,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=1200;bp.Q.value=.9;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(bp).connect(g).connect(OUT());s.start(t,rnd(0,.8),.06)})},
  grab(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(60,t+.09);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g).connect(OUT());o.start(t);o.stop(t+.11);
   const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),h=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.6;h.gain.setValueAtTime(.25,t);h.gain.exponentialRampToValueAtTime(.0001,t+.18);s.connect(bp).connect(h).connect(OUT());s.start(t,rnd(0,.8),.2)},
  /* 모이 뿌리기: 손바닥에서 '스르륵' + 낟알이 바닥에 '토도독' (작고 둔하게) */
- toss(){if(!AC)return;const t=AC.currentTime,D=OUT();{const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.6;
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.22);s.connect(bp).connect(g).connect(D);s.start(t,rnd(0,.8),.25)}
-  for(let i=0;i<9;i++){const u=t+.18+rnd(0,.28),s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(1400,2200);bp.Q.value=2;
+ toss(){if(!AC)return;const t=AC.currentTime,D=OUT();{const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.7;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.22);s.connect(bp).connect(g).connect(D);s.start(t,rnd(0,.8),.25)}
+  for(let i=0;i<9;i++){const u=t+.18+rnd(0,.28),s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(2400,3400);bp.Q.value=2.5;
    g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(rnd(.04,.09),u+.002);g.gain.exponentialRampToValueAtTime(.0001,u+.025);s.connect(bp).connect(g).connect(D);s.start(u,rnd(0,.8),.03)}},
  win(){if(!AC)return;[523,659,784,1047].forEach((f,i)=>{const t=AC.currentTime+i*.09,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.linearRampToValueAtTime(0,t+.16);o.connect(g).connect(OUT());o.start(t);o.stop(t+.17)})}
 };
