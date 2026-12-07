@@ -281,7 +281,7 @@ function makePigeon(o,hd){const g=new T.Group();
  const legs=[1,-1].map(s=>{const l=new T.Group();l.position.set(.02,.17,s*.05);g.add(l);l.add(mesh(G.cyl,RM.feet,[.013,.17,.013],[0,-.085,0]));
   [[-.45,.07],[0,.085],[.45,.07],[Math.PI,.05]].forEach(([a,len])=>{const t=new T.Group();t.position.set(.0,-.168,0);t.rotation.y=a;l.add(t);t.add(mesh(toeGeo,RM.feet,[len,.008,.008],null,null,false));if(hd)t.add(mesh(clawGeo,PM.claw,[.018,.004,.004],[len,0,0],null,false))});return l});
  const hit=new T.Mesh(G.sph,hitMat);hit.scale.setScalar(.5);hit.position.set(.05,.35,0);g.add(hit);
- if(o.item){const it=makeItem(o.item.k);it.scale.setScalar(.097);it.rotation.y=Math.PI/2;anchor.add(it)}
+ if(o.item){const it=makeItem(o.item.k);it.scale.setScalar(.102);it.rotation.y=Math.PI/2;anchor.add(it)}
  if(!hd)g.traverse(m=>{if(m.isMesh&&m.geometry!==bodyGeo)m.castShadow=false});
  return {g,neck,head,fold,fly,legs,hit,pick:[bodyM,neckM,headM]}}
 
@@ -362,7 +362,7 @@ function spawn(nx,nz){
  const onField=pigeons.filter(p=>p.item===target&&p.state!=='out').length;let item=null;sinceTarget++;
  /* 수배 비둘기는 광장에 한 번에 한 마리, 새로 온 비둘기 7~11마리 중 한 마리꼴 */
  if(onField<1&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=7+Math.floor(Math.random()*5)}
- else if(Math.random()<.58){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
+ else if(Math.random()<.61){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:0,gz:0,state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
   size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
  {const t=clampP({x:nx+rnd(-1.2,1.2),z:nz+rnd(-1,1)});o.gx=t.x;o.gz=t.z}
