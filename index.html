@@ -61,7 +61,11 @@ button:disabled{opacity:.5;cursor:default}
 .no{background:var(--slate);color:var(--slate-ink)}
 .foot{padding:14px max(3vw,12px) 28px;font-size:14px;color:var(--muted);max-width:900px}
 @media(max-width:600px){.hud{padding:6px 10px;gap:6px 12px}.hud h1{display:none}.target img{width:36px;height:36px}.stat{font-size:20px}.yell{flex:1}.card{padding:14px}.bar{padding:8px 10px}.bar .note{display:none}}
-@media(orientation:portrait) and (max-width:900px){.fig{height:80vh;height:80svh}}
+@media(orientation:portrait) and (max-width:900px){
+ body{height:100vh;height:100svh;display:flex;flex-direction:column;overflow:hidden}
+ .fig{flex:1 1 auto;height:auto;min-height:0}.foot{display:none}
+ .hud{flex-wrap:nowrap;justify-content:space-between}.target{padding:2px 8px 2px 4px}.target b{font-size:17px}.stat span{display:none}
+ .bar{flex-wrap:nowrap;padding:6px 8px}.yell{min-height:48px}.ghost{padding:0 12px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -325,7 +329,7 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
   const pitch=.72,c=new T.Vector3(0,0,(ZMIN+ZMAX)/2),dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),q=new T.Vector3();
   const corners=[[-BX,ZMIN],[BX,ZMIN],[-BX,ZMAX],[BX,ZMAX]];
   for(d=4;d<60;d+=.2){cam.position.copy(c).addScaledVector(dir,d);cam.lookAt(c);cam.updateMatrixWorld();
-   if(corners.every(([x,z])=>{q.set(x,0,z).project(cam);return Math.abs(q.x)<.92&&q.y>-.9&&q.y<.84}))break}
+   if(corners.every(([x,z])=>{q.set(x,0,z).project(cam);return Math.abs(q.x)<.98&&q.y>-.97&&q.y<.9}))break}
   camBase.copy(cam.position)}
  scene.fog.near=d+8;scene.fog.far=d+38}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
