@@ -84,7 +84,7 @@ button:disabled{opacity:.5;cursor:default}
 </head>
 <body>
 <div class="hud">
-  <h1>비둘기 수색대<small>가제</small></h1>
+  <h1>비둘기 수색대</h1>
   <div class="target" aria-live="polite"><img id="tIcon" alt=""><div><div style="font-size:12px;opacity:.7">수배 물건</div><b id="tName">-</b></div></div>
   <div class="stat"><span>찾음</span><b id="score">0</b></div>
   <div class="stat" id="timeBox"><span>남은 시간</span><b id="time">60</b></div>
@@ -122,7 +122,7 @@ button:disabled{opacity:.5;cursor:default}
   <div class="meter" id="meter"><i id="meterI"></i></div>
   <div class="note" id="micNote">비둘기가 너무 많으면 소리지르기! PC에서는 스페이스바도 돼요.</div>
 </div>
-<p class="foot">3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요. 비둘기, 광장, 물건은 모두 코드로 빚은 모델이라 사진 같은 실사보다는 실사풍에 가까워요. 수배 물건 8종과 60초 모드는 임시 기본값이에요.</p>
+<p class="foot">3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요. 비둘기, 광장, 물건은 모두 코드로 빚은 모델이라 사진 같은 실사보다는 실사풍에 가까워요. 수배 물건 9종과 60초 모드는 임시 기본값이에요.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -167,7 +167,7 @@ const hitMat=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 function part(geo,mat,s,p,r){const m=new T.Mesh(geo,mat);m.scale.set(...s);m.position.set(...p);if(r)m.rotation.set(...r);m.castShadow=m.receiveShadow=true;return m}
 
 /* ---------- 수배 물건 ---------- */
-const ITEMS=[{k:'gring',name:'금반지'},{k:'sring',name:'은반지'},{k:'key',name:'열쇠'},{k:'fries',name:'감자튀김'},{k:'bread',name:'식빵'},{k:'teeth',name:'틀니'},{k:'lotto',name:'로또 1등 용지'},{k:'sock',name:'짝 잃은 양말'}];
+const ITEMS=[{k:'gring',name:'금반지'},{k:'sring',name:'은반지'},{k:'key',name:'열쇠'},{k:'fries',name:'감자튀김'},{k:'bread',name:'식빵'},{k:'teeth',name:'틀니'},{k:'lotto',name:'로또 1등 용지'},{k:'sock',name:'짝 잃은 양말'},{k:'pod',name:'무선 이어폰 한쪽'}];
 function makeItem(k){const g=new T.Group(),add=m=>{m.castShadow=m.receiveShadow=true;g.add(m);return m};
  if(k==='gring'||k==='sring'){add(new T.Mesh(new T.TorusGeometry(.4,.09,18,56),metal(k==='gring'?'#f0bd4f':'#dfe3ea',.16))).position.y=-.4;
   const gem=add(new T.Mesh(new T.OctahedronGeometry(.16),std({color:'#c9f5ff',metalness:.3,roughness:.02,emissive:'#3a6f99',emissiveIntensity:.25})));gem.position.y=-.88;gem.scale.y=1.3}
@@ -183,6 +183,11 @@ function makeItem(k){const g=new T.Group(),add=m=>{m.castShadow=m.receiveShadow=
    for(let i=0;i<8;i++){const ang=(i+.5)/8*Math.PI,t=add(new T.Mesh(G.box,tm));t.scale.set(.085,.13,.06);t.position.set(Math.cos(ang)*.36,y+s*.09,Math.sin(ang)*.36);t.rotation.y=-ang+Math.PI/2}})}
  else if(k==='lotto'){const e=std({color:'#eee'}),f=std({map:lottoTex,roughness:.8}),m=add(new T.Mesh(new T.BoxGeometry(.64,.88,.012),[e,e,e,e,f,f]));m.position.y=-.46;m.rotation.z=.08}
  else if(k==='sock'){const c=new T.CatmullRomCurve3([new T.Vector3(0,-.02,0),new T.Vector3(0,-.5,0),new T.Vector3(.06,-.8,0),new T.Vector3(.38,-.92,0)]);add(new T.Mesh(new T.TubeGeometry(c,40,.15,16),std({map:sockTex,roughness:.95})))}
+ else if(k==='pod'){const w=std({color:'#f7f7f4',roughness:.18,metalness:.05}),gm=std({color:'#3a3d42',roughness:.5});
+  const b=add(new T.Mesh(G.sph,w));b.scale.set(.2,.18,.2);b.position.y=-.25;
+  const st=add(new T.Mesh(new T.CylinderGeometry(.07,.065,.62,16),w));st.position.set(.06,-.62,0);st.rotation.z=.12;
+  const tip=add(new T.Mesh(new T.CylinderGeometry(.068,.068,.03,16),std({color:'#c9cdd2',metalness:.8,roughness:.25})));tip.position.set(.1,-.94,0);tip.rotation.z=.12;
+  const gr=add(new T.Mesh(new T.CircleGeometry(.07,16),gm));gr.position.set(-.02,-.24,.19)}
  return g}
 
 /* ---------- 비둘기 모델 (앞쪽 = +x, 몸 중심 y≈.3) ---------- */
@@ -352,11 +357,11 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
  scene.fog.near=d+10;scene.fog.far=d+40}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 
-function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=6+Math.floor(Math.random()*5);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
+function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=7+Math.floor(Math.random()*5);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
 function spawn(nx,nz){
  const onField=pigeons.filter(p=>p.item===target&&p.state!=='out').length;let item=null;sinceTarget++;
  /* 수배 비둘기는 광장에 한 번에 한 마리, 새로 온 비둘기 6~10마리 중 한 마리꼴 */
- if(onField<1&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=6+Math.floor(Math.random()*5)}
+ if(onField<1&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=7+Math.floor(Math.random()*5)}
  else if(Math.random()<.65){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:0,gz:0,state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
   size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
