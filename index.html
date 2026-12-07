@@ -102,7 +102,7 @@ button:disabled{opacity:.5;cursor:default}
   <div class="meter" id="meter"><i id="meterI"></i></div>
   <div class="note" id="micNote">마이크를 켜면 진짜로 소리를 질러서 쫓을 수 있어요. 안 되면 버튼(또는 스페이스바)으로.</div>
 </div>
-<p class="foot">3D 버전이에요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요. 비둘기, 광장, 물건은 모두 코드로 빚은 모델이라 사진 같은 실사보다는 실사풍에 가까워요. 수배 물건 8종과 60초 모드는 임시 기본값이에요.</p>
+<p class="foot">3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요. 비둘기, 광장, 물건은 모두 코드로 빚은 모델이라 사진 같은 실사보다는 실사풍에 가까워요. 수배 물건 8종과 60초 모드는 임시 기본값이에요.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -188,8 +188,9 @@ function featherMesh(mat,len,wid){const m=new T.Mesh(featherGeo,mat);m.scale.set
 /* 매끈한 한 덩어리 몸통: 앞가슴은 불룩하고 위로 올라가 목에 이어지고, 꼬리 쪽은 가늘어진다 */
 const bodyGeo=(()=>{const g=new T.SphereGeometry(1,56,36),p=g.attributes.position,col=[];
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=Math.max(0,x),b=Math.max(0,-x-.35)/.65;
-  const ry=.165+.035*f-.07*b*b,rz=.16*(1-.2*x*x)-.06*b*b+.012*f;let Y=.3+y*ry+.07*f*f-(y<0?.025*f:0)+.03*b;p.setXYZ(i,x*.29,Y,z*rz);
+  const ry=.165+.035*f-.07*b*b,rz=.16*(1-.2*x*x)-.06*b*b+.012*f;let Y=.3+y*ry+.07*f*f-(y<0?.025*f:0)+.03*b;p.setXYZ(i,x*.29,Y,z*(rz+.018));
   const top=Math.max(0,y),sh=.78+.2*top+.08*(1-Math.abs(x))*top-.14*Math.max(0,-y);col.push(sh,sh,sh)}
+ const uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(.33-p.getX(i))/.9,(p.getY(i)-.1)/.54);
  g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();return g})();
 const headGeo=(()=>{const g=new T.SphereGeometry(1,40,28),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
  p.setXYZ(i,x*.088+(y>0?.012*y*x:0),y*.078-(x>.5&&y>0?.01*(x-.5):0),z*.072*(1-.15*Math.max(0,x)))}g.computeVertexNormals();return g})();
@@ -214,36 +215,45 @@ const EYE_RING=new T.TorusGeometry(.019,.0035,8,24),IRIS_G=new T.CircleGeometry(
 const toeGeo=new T.CylinderGeometry(.6,1,1,8);toeGeo.rotateZ(-Math.PI/2);toeGeo.translate(.5,0,0);
 const clawGeo=new T.ConeGeometry(1,1,8);clawGeo.rotateZ(-Math.PI/2);clawGeo.translate(.5,0,0);
 function mesh(geo,mat,s,p,r,shadow=true){const m=new T.Mesh(geo,mat);if(s)Array.isArray(s)?m.scale.set(...s):m.scale.setScalar(s);if(p)m.position.set(...p);if(r)m.rotation.set(...r);m.castShadow=shadow;m.receiveShadow=true;return m}
-function makePigeon(o,hd){const g=new T.Group(),NT=hd?7:4;
- g.add(mesh(bodyGeo,pBodyMat(o.col)));
- /* 꼬리: 깃털 7장 부채꼴 */
- const tail=new T.Group();tail.position.set(-.22,.32,0);tail.rotation.z=.18;g.add(tail);
- for(let i=0;i<NT;i++){const h=new T.Group();h.rotation.y=Math.PI+(i-(NT-1)/2)*.07*7/NT;h.position.y=i*.002;const f=featherMesh(FM.tail,.27,.075);f.rotation.x=-Math.PI/2;h.add(f);tail.add(h);f.castShadow=i===1}
- /* 접은 날개: 어깨 덮깃(검은 띠 두 줄 포함) + 날개깃 5장 */
- const fold=[1,-1].map(s=>{const w=new T.Group();w.position.set(.04,.39,s*.118);w.rotation.set(0,0,-.18);g.add(w);
-  w.add(mesh(G.sph,PM.covert,[.17,.085,.05],[-.05,0,0],[0,s*.12,0]));
-  if(hd)[[-.06,.03,'cov',.14],[-.11,.0,'sec',.16]].forEach(([x,y,k,l],j)=>{for(let i=0;i<3;i++){const f=featherMesh(FM[k],l,.07);f.position.set(x-i*.02,y-i*.025,s*(.045+j*.006));f.rotation.set(0,0,Math.PI+.25-i*.05);f.castShadow=false;w.add(f)}});
-  for(let i=0;i<(hd?5:2);i++){const f=featherMesh(FM.pri,.3-i*.012,.06);f.position.set(-.08-i*.012,-.02-i*.006,s*(.035-i*.004));f.rotation.set(0,0,Math.PI+.1+i*.03);f.castShadow=i===0;w.add(f)}
-  return w});
- /* 펼친 날개(날 때만 보임): 덮깃 + 날개깃 9장, 몸 옆으로 펼쳐짐 */
- const fly=[1,-1].map(s=>{const p=new T.Group();p.position.set(.03,.42,s*.09);p.visible=false;g.add(p);
-  p.add(mesh(G.sph,PM.covert,[.1,.022,.16],[-.02,0,s*.15],null));
-  for(let i=hd?0:1;i<9;i+=hd?1:2){const h=new T.Group(),pri=i>4;h.position.set(-.02-(pri?0:.01*i),0,s*(.04+i*.038));const dl=pri?(i-5)*.18-.1:.9+.05*i;h.rotation.y=s>0?-Math.PI/2-dl:Math.PI/2+dl;
-   const f=featherMesh(pri?FM.pri:FM.sec,pri?.32:.22,.08);f.rotation.x=-Math.PI/2;f.castShadow=false;h.add(f);p.add(h)}
-  return p});
+/* 사용자가 준 비둘기 텍스처 시트에서 부위별로 잘라 낸 사진 텍스처 (tex/ 폴더) */
+const TL=new T.TextureLoader(),img=f=>{const t=TL.load('tex/'+f);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+const RT={body:img('body.jpg'),neck:img('neck.jpg'),eye:img('eye.jpg'),beak:img('beak.jpg'),feet:img('feet.jpg'),wing:img('wing.png'),prim:img('prim.png'),tail:img('tail.png')};
+RT.feet.wrapS=RT.feet.wrapT=T.RepeatWrapping;
+const cut={alphaTest:.5,side:T.DoubleSide};
+const RM={wing:std({map:RT.wing,...cut,roughness:.8}),prim:std({map:RT.prim,...cut,roughness:.75}),tail:std({map:RT.tail,...cut,roughness:.75}),
+ neck:std({map:RT.neck,roughness:.42,metalness:.12}),eye:std({map:RT.eye,roughness:.3}),beak:std({map:RT.beak,roughness:.45}),feet:std({map:RT.feet,roughness:.55}),
+ head:std({color:'#5a606a',map:headC,bumpMap:headB,bumpScale:.012,roughness:.7})};
+const rBodyMats={},rBodyMat=c=>rBodyMats[c]||(rBodyMats[c]=std({color:c,map:RT.body,bumpMap:bodyB,bumpScale:.012,roughness:.8,vertexColors:true}));
+/* 격자 면: 위치와 UV를 함수로 정해서 꼬리, 접은 날개깃, 펼친 날개를 사진 그대로 붙인다 */
+function grid(nx,ny,pos,uv){const P=[],U=[],I=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const a=i/nx,b=j/ny;P.push(...pos(a,b));U.push(...uv(a,b))}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*(nx+1)+i;I.push(k,k+1,k+nx+1,k+1,k+nx+2,k+nx+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
+const TAIL_G=grid(8,6,(a,b)=>[-.18-a*.32,.31+a*.05-.025*((b-.5)*2)**2,(b-.5)*(.09+.12*a)],(a,b)=>[1-a,b]);
+const PRIM_G=[1,-1].map(s=>grid(8,4,(a,b)=>[-.02-a*.4,.42-b*.09-a*.08,s*(.17-a*.08+.012*Math.sin(b*Math.PI))],(a,b)=>[.03+b*.5,.12+a*.85]));
+const WING_G=[1,-1].map(s=>grid(8,8,(a,b)=>[.07-b*.3-a*a*.12,.03*Math.sin(a*Math.PI)-.02*b,s*(.02+a*.55)],(a,b)=>[b,a]));
+/* 목: 고리 모양 텍스처(가운데 구멍 = 머리 쪽)를 목둘레에 감는다 */
+const NECK_G=(()=>{const g=new T.SphereGeometry(1,40,28),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),h=(p.getY(i)+1)/2,r=.17+(1-h)*.31;uv.setXY(i,.5+r*Math.cos(a),.5+r*Math.sin(a))}return g})();
+/* 부리와 콧등 혹: 부리 사진을 옆에서 투영 */
+const bake=(geo,sc,pos)=>{const g=geo.clone();g.scale(...sc);g.translate(...pos);const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(.15-p.getX(i))/.095,(p.getY(i)+.03)/.07);return g};
+const BEAK_G=bake(beakGeo,[.075,.016,.013],[.07,-.004,0]),CERE_G=bake(cereGeo,[.026,.014,.021],[.076,.014,0]);
+function makePigeon(o,hd){const g=new T.Group();
+ g.add(mesh(bodyGeo,rBodyMat(o.col)));
+ const tail=mesh(TAIL_G,RM.tail,null,null,null,false);g.add(tail);
+ /* 접은 날개 끝 날개깃 (어깨와 검은 띠는 몸통 사진에 있음) */
+ const fold=[1,-1].map((s,i)=>{const m=mesh(PRIM_G[i],RM.prim,null,null,null,false);g.add(m);return m});
+ /* 펼친 날개(날 때만 보임) */
+ const fly=[1,-1].map((s,i)=>{const p=new T.Group();p.position.set(.03,.42,s*.1);p.visible=false;g.add(p);p.add(mesh(WING_G[i],RM.wing,null,null,null,false));return p});
  /* 목과 머리 */
- const neck=new T.Group();neck.position.set(.15,.42,0);g.add(neck);neck.add(mesh(G.sph,IRID,[.1,.135,.095],[.005,.035,0]));
- const head=new T.Group();head.position.set(.06,.145,0);neck.add(head);head.add(mesh(headGeo,PM.head));
- [1,-1].forEach((s,i)=>{const e=new T.Group();e.position.set(.03,.02,s*.0735);e.rotation.y=s>0?.22:Math.PI-.22;head.add(e);
-  if(hd)e.add(mesh(EYE_RING,PM.ring,null,null,null,false));
-  e.add(mesh(IRIS_G,PM.iris,null,[0,0,.0006],null,false));
-  e.add(mesh(PUPIL_G,PM.pupil,null,[o.derp[i*2]*.0012,o.derp[i*2+1]*.0012,.0015],null,false));
-  if(hd)e.add(mesh(G.sph,PM.cornea,[.019,.019,.008],[0,0,0],null,false))});
- head.add(mesh(cereGeo,PM.cere,[.026,.014,.021],[.076,.014,0],null,false));head.add(mesh(beakGeo,PM.beak,[.075,.016,.013],[.07,-.004,0],null,false));
+ const neck=new T.Group();neck.position.set(.15,.42,0);g.add(neck);neck.add(mesh(NECK_G,RM.neck,[.1,.135,.095],[.005,.035,0]));
+ const head=new T.Group();head.position.set(.06,.145,0);neck.add(head);head.add(mesh(headGeo,RM.head));
+ [1,-1].forEach(s=>{const e=new T.Group();e.position.set(.03,.02,s*.0735);e.rotation.y=s>0?.22:Math.PI-.22;head.add(e);
+  e.add(mesh(IRIS_G,RM.eye,[1.15,1.15,1],[0,0,.0006],null,false));
+  if(hd)e.add(mesh(G.sph,PM.cornea,[.02,.02,.008],[0,0,0],null,false))});
+ head.add(mesh(CERE_G,RM.beak,null,null,null,false));head.add(mesh(BEAK_G,RM.beak,null,null,null,false));
  const anchor=new T.Group();anchor.position.set(.138,-.014,0);head.add(anchor);
- /* 다리: 비늘 있는 붉은 발목 + 앞발가락 셋, 뒷발가락 하나, 발톱 */
- const legs=[1,-1].map(s=>{const l=new T.Group();l.position.set(.02,.17,s*.05);g.add(l);l.add(mesh(G.cyl,PM.leg,[.013,.17,.013],[0,-.085,0]));
-  [[-.45,.07],[0,.085],[.45,.07],[Math.PI,.05]].forEach(([a,len])=>{const t=new T.Group();t.position.set(.0,-.168,0);t.rotation.y=a;l.add(t);t.add(mesh(toeGeo,PM.leg,[len,.008,.008],null,null,false));if(hd)t.add(mesh(clawGeo,PM.claw,[.018,.004,.004],[len,0,0],null,false))});return l});
+ /* 다리: 비늘 있는 붉은 발 사진 + 앞발가락 셋, 뒷발가락 하나, 발톱 */
+ const legs=[1,-1].map(s=>{const l=new T.Group();l.position.set(.02,.17,s*.05);g.add(l);l.add(mesh(G.cyl,RM.feet,[.013,.17,.013],[0,-.085,0]));
+  [[-.45,.07],[0,.085],[.45,.07],[Math.PI,.05]].forEach(([a,len])=>{const t=new T.Group();t.position.set(.0,-.168,0);t.rotation.y=a;l.add(t);t.add(mesh(toeGeo,RM.feet,[len,.008,.008],null,null,false));if(hd)t.add(mesh(clawGeo,PM.claw,[.018,.004,.004],[len,0,0],null,false))});return l});
  const hit=new T.Mesh(G.sph,hitMat);hit.scale.setScalar(.5);hit.position.set(.05,.35,0);g.add(hit);
  if(o.item){const it=makeItem(o.item.k);it.scale.setScalar(.085);it.rotation.y=Math.PI/2;anchor.add(it)}
  return {g,neck,head,fold,fly,legs,hit}}
@@ -315,7 +325,7 @@ function spawn(nx,nz){
  if(!onField&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=3+Math.floor(Math.random()*5)}
  else if(Math.random()<.65){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:Math.max(-BX,Math.min(BX,nx+rnd(-1.2,1.2))),gz:Math.max(ZMIN,Math.min(ZMAX,nz+rnd(-1,1))),state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
-  size:rnd(.92,1.12),col:pick(['#6b7586','#77808f','#5d6677','#857c74','#4e5666','#8a8580']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
+  size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
  o.m=makePigeon(o);o.m.g.scale.setScalar(PS*o.size);o.m.g.position.set(o.x,o.y,o.z);o.m.hit.userData.p=o;scene.add(o.m.g);pigeons.push(o)}
 const feedGeo=new T.SphereGeometry(.05,8,6),feedMat=std({color:'#c39548',roughness:.8});
 function throwFeed(x,z){for(let i=0;i<10;i++){if(feed.length>260)break;const a=rnd(0,6.3),r=Math.sqrt(Math.random())*.7,m=new T.Mesh(feedGeo,feedMat);m.position.set(x+Math.cos(a)*r,.03,z+Math.sin(a)*r);m.scale.y=.6;m.castShadow=true;scene.add(m);feed.push(m)}
