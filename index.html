@@ -256,6 +256,7 @@ function makePigeon(o,hd){const g=new T.Group();
   [[-.45,.07],[0,.085],[.45,.07],[Math.PI,.05]].forEach(([a,len])=>{const t=new T.Group();t.position.set(.0,-.168,0);t.rotation.y=a;l.add(t);t.add(mesh(toeGeo,RM.feet,[len,.008,.008],null,null,false));if(hd)t.add(mesh(clawGeo,PM.claw,[.018,.004,.004],[len,0,0],null,false))});return l});
  const hit=new T.Mesh(G.sph,hitMat);hit.scale.setScalar(.5);hit.position.set(.05,.35,0);g.add(hit);
  if(o.item){const it=makeItem(o.item.k);it.scale.setScalar(.085);it.rotation.y=Math.PI/2;anchor.add(it)}
+ if(!hd)g.traverse(m=>{if(m.isMesh&&m.geometry!==bodyGeo)m.castShadow=false});
  return {g,neck,head,fold,fly,legs,hit}}
 
 /* ---------- 사람 손 (손바닥은 등 위, 손가락은 날개째 몸통을 감싼다) ---------- */
@@ -310,7 +311,7 @@ const prop=(geo,mat,s,p,r)=>{const m=part(geo,mat,s,p,r);scene.add(m);return m};
 /* ---------- 상태 ---------- */
 const BX=6,ZMIN=-4,ZMAX=4.4,PS=1.6;
 let pigeons=[],feed=[],running=false,timeLeft=60,score=0,target=ITEMS[0],sinceTarget=0,needTarget=4,held=null,lastYell=-9,shake=0,idc=1,last=0;
-const MAXP=()=>Math.min(16,10+score);
+const MAXP=()=>Math.min(70,45+score*3);let murmur=0;
 const FAM=['김','박','최','구','비','닭','왕'],GIV=['구구','둘기','꾸룩','모이','빵순','날개','발톱','부리'];
 const TITLES=['광장 터줏대감','벤치 밑 실세','빵 브로커','분수대 건달','편의점 앞 단골','지하철 출구 수문장','전깃줄 위 철학자','공원 무단 점유자'];
 const camBase=new T.Vector3();
@@ -319,19 +320,19 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
  camBase.set(0,d*.74,d*.68+.6);cam.position.copy(camBase);cam.lookAt(0,0,.6);cam.updateProjectionMatrix();scene.fog.near=d+8;scene.fog.far=d+38}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 
-function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=3+Math.floor(Math.random()*5);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
+function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=8+Math.floor(Math.random()*10);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
 function spawn(nx,nz){
  const onField=pigeons.some(p=>p.item===target&&p.state!=='out');let item=null;sinceTarget++;
- if(!onField&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=3+Math.floor(Math.random()*5)}
+ if(!onField&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=8+Math.floor(Math.random()*10)}
  else if(Math.random()<.65){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:Math.max(-BX,Math.min(BX,nx+rnd(-1.2,1.2))),gz:Math.max(ZMIN,Math.min(ZMAX,nz+rnd(-1,1))),state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
   size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
  o.m=makePigeon(o);o.m.g.scale.setScalar(PS*o.size);o.m.g.position.set(o.x,o.y,o.z);o.m.hit.userData.p=o;scene.add(o.m.g);pigeons.push(o)}
 const feedGeo=new T.SphereGeometry(.05,8,6),feedMat=std({color:'#c39548',roughness:.8});
-function throwFeed(x,z){for(let i=0;i<10;i++){if(feed.length>260)break;const a=rnd(0,6.3),r=Math.sqrt(Math.random())*.7,m=new T.Mesh(feedGeo,feedMat);m.position.set(x+Math.cos(a)*r,.03,z+Math.sin(a)*r);m.scale.y=.6;m.castShadow=true;scene.add(m);feed.push(m)}
+function throwFeed(x,z){for(let i=0;i<16;i++){if(feed.length>500)break;const a=rnd(0,6.3),r=Math.sqrt(Math.random())*.7,m=new T.Mesh(feedGeo,feedMat);m.position.set(x+Math.cos(a)*r,.03,z+Math.sin(a)*r);m.scale.y=.6;m.castShadow=true;scene.add(m);feed.push(m)}
  snd.toss();const n=pigeons.filter(p=>p.state!=='out').length,room=MAXP()-n;
  if(room<=0){toast('자리가 없다구구… 소리질러 정리!');return}
- const k=Math.min(room,1+Math.floor(Math.random()*3));for(let i=0;i<k;i++)setTimeout(()=>running&&spawn(x,z),i*350)}
+ const k=Math.min(room,4+Math.floor(Math.random()*5));for(let i=0;i<k;i++)setTimeout(()=>running&&spawn(x,z),i*rnd(60,160));setTimeout(()=>snd.flap(.9,14,.3),300)}
 function toast(t,big){const d=document.createElement('div');d.className='toast'+(big?' big':'');d.textContent=t;fig.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function eat(f){const i=feed.indexOf(f);if(i>=0){feed.splice(i,1);scene.remove(f)}}
 function clearFeed(){feed.forEach(f=>scene.remove(f));feed=[]}
@@ -345,7 +346,7 @@ function step(dt,t){
  if(lift)animLift(dt,t);
  for(const p of pigeons.slice()){const m=p.m;let moving=false;
   if(p.state==='in'){const dx=p.gx-p.x,dz=p.gz-p.z,d=Math.hypot(dx,dz),v=6*dt;
-   if(d<v){p.x=p.gx;p.z=p.gz;p.y=0;p.state='walk';snd.coo()}else{p.x+=dx/d*v;p.z+=dz/d*v;p.y=Math.min(4,d*.4);p.ang=Math.atan2(-dz,dx)}}
+   if(d<v){p.x=p.gx;p.z=p.gz;p.y=0;p.state='walk';if(Math.random()<.2)snd.coo()}else{p.x+=dx/d*v;p.z+=dz/d*v;p.y=Math.min(4,d*.4);p.ang=Math.atan2(-dz,dx)}}
   else if(p.state==='walk'){p.life-=dt;if(p.life<=0){fleeP(p);continue}
    if(p.peck>0){p.peck-=dt;if(p.peck<=0&&p.food){eat(p.food);p.food=null}}
    else{let best=null,bd=1e9;for(const f of feed){const d=Math.hypot(f.position.x-p.x,f.position.z-p.z);if(d<bd){bd=d;best=f}}
@@ -361,6 +362,11 @@ function step(dt,t){
   m.head.position.x=.06+(moving?Math.sin(p.ph)*.028:0);
   m.neck.rotation.z+=((p.peck>0?-1.15:0)-m.neck.rotation.z)*Math.min(1,dt*14);
   m.legs.forEach((l,i)=>{l.visible=!fly||p.y<.3;l.rotation.z=moving?Math.sin(p.ph+i*Math.PI)*.5:0})}
+ /* 와글와글: 서로 밀치며 겹치지 않게 */
+ const W=pigeons.filter(p=>p.state==='walk');for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++){const a=W[i],b=W[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.001,mn=.42*(a.size+b.size);
+  if(d<mn){const k=(mn-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}
+ for(const p of W){p.x=Math.max(-BX,Math.min(BX,p.x));p.z=Math.max(ZMIN,Math.min(ZMAX,p.z));p.m.g.position.set(p.x,p.y,p.z)}
+ murmur-=dt;if(murmur<=0){murmur=rnd(.2,.6)*Math.max(1,25/(W.length+1));if(W.length>5&&running)snd.coo()}
  cam.position.copy(camBase);if(shake>0){shake=Math.max(0,shake-dt*2);cam.position.x+=rnd(-1,1)*shake*.25;cam.position.y+=rnd(-1,1)*shake*.25}
 }
 
