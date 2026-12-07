@@ -320,9 +320,9 @@ const camBase=new T.Vector3();
 function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();let d;
  if(cam.aspect>=1){BX=6;ZMIN=-4;ZMAX=4.4;const hf=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);d=Math.max(13,(BX+1.2)/Math.tan(hf)*.82);
   camBase.set(0,d*.74,d*.68+.6);cam.position.copy(camBase);cam.lookAt(0,0,.6)}
- else{/* 세로 화면: 놀이 구역을 세로로 길게 하고, 더 내려다보는 각도로 화면 세로를 꽉 채운다 */
-  BX=Math.max(2.6,Math.min(5,6*cam.aspect*1.1));ZMIN=-4.4;ZMAX=ZMIN+Math.min(13,92/(2*BX));
-  const pitch=1.1,c=new T.Vector3(0,0,(ZMIN+ZMAX)/2),dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),q=new T.Vector3();
+ else{/* 세로 화면: 놀이 구역을 세로로 길게 하고, 사람 눈높이에 가까운 비스듬한 각도로 화면 세로를 채운다 */
+  BX=Math.max(2.6,Math.min(4.5,5.4*cam.aspect));ZMIN=-4.4;ZMAX=ZMIN+Math.min(9.5,56/(2*BX));
+  const pitch=.72,c=new T.Vector3(0,0,(ZMIN+ZMAX)/2),dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),q=new T.Vector3();
   const corners=[[-BX,ZMIN],[BX,ZMIN],[-BX,ZMAX],[BX,ZMAX]];
   for(d=4;d<60;d+=.2){cam.position.copy(c).addScaledVector(dir,d);cam.lookAt(c);cam.updateMatrixWorld();
    if(corners.every(([x,z])=>{q.set(x,0,z).project(cam);return Math.abs(q.x)<.92&&q.y>-.9&&q.y<.84}))break}
