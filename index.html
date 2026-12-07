@@ -386,7 +386,7 @@ function step(dt,t){
  const WK=pigeons.filter(p=>p.state==='walk');
  for(const p of pigeons.slice()){const m=p.m;let moving=false;
   if(p.state==='in'){const dx=p.gx-p.x,dz=p.gz-p.z,d=Math.hypot(dx,dz),v=(p.hop?3.5:6)*dt;
-   if(d<v){p.x=p.gx;p.z=p.gz;p.y=0;p.state='walk';p.hop=false;if(Math.random()<.06)snd.coo(false,.085)}
+   if(d<v){p.x=p.gx;p.z=p.gz;p.y=0;p.state='walk';p.hop=false;if(Math.random()<.06)snd.coo(false,.06)}
    else{p.x+=dx/d*v;p.z+=dz/d*v;p.y=p.hop?Math.sin(Math.PI*Math.min(1,1-d/p.h0))*.55:Math.min(4,d*.4);p.ang=Math.atan2(-dz,dx)}}
   else if(p.state==='walk'){p.life-=dt;if(p.life<=0){fleeP(p);continue}
    if(p.peck>0){p.peck-=dt;if(p.peck<=0&&p.food){eat(p.food);p.food=null}}
@@ -422,7 +422,7 @@ function step(dt,t){
  const W=pigeons.filter(p=>p.state==='walk');for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++){const a=W[i],b=W[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.001,mn=.42*(a.size+b.size);
   if(d<mn){const k=(mn-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}
  for(const p of W){clampP(p);p.m.g.position.set(p.x,p.y,p.z)}
- murmur-=dt;if(murmur<=0){murmur=rnd(1.4,3.2);if(W.length>5&&running)snd.coo(false,.065)}
+ murmur-=dt;if(murmur<=0){murmur=rnd(1.4,3.2);if(W.length>5&&running)snd.coo(false,.045)}
  cam.position.copy(camBase);if(shake>0){shake=Math.max(0,shake-dt*2);cam.position.x+=rnd(-1,1)*shake*.25;cam.position.y+=rnd(-1,1)*shake*.25}
 }
 
@@ -519,11 +519,11 @@ const snd={
   const mix=AC.createGain();o.connect(sh).connect(mix);const n=noise(1.4),ng=AC.createGain();ng.gain.value=.25;n.connect(ng).connect(mix);
   [[750,6,1],[1200,8,.7],[2500,10,.35]].forEach(([f,q,g])=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const gg=AC.createGain();gg.gain.value=g*3;mix.connect(bp).connect(gg).connect(out)});
   out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.9,t+.04);out.gain.setValueAtTime(.9,t+.2);out.gain.linearRampToValueAtTime(.15,t+.27);out.gain.linearRampToValueAtTime(1,t+.33);out.gain.setValueAtTime(1,t+.7);out.gain.exponentialRampToValueAtTime(.001,t+1.35);
-  {const lv=AC.createGain();lv.gain.value=.6;out.connect(lv).connect(OUT())}o.start(t);vib.start(t);n.start(t);o.stop(t+1.4);vib.stop(t+1.4)},
- coo(angry,vol=.17){if(!AC)return;vol*=1.1;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(angry?420:330,t);o.frequency.linearRampToValueAtTime(angry?300:260,t+.45);
+  {const lv=AC.createGain();lv.gain.value=.9;out.connect(lv).connect(OUT())}o.start(t);vib.start(t);n.start(t);o.stop(t+1.4);vib.stop(t+1.4)},
+ coo(angry,vol=.13){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(angry?420:330,t);o.frequency.linearRampToValueAtTime(angry?300:260,t+.45);
   lf.frequency.value=angry?24:14;lg.gain.value=vol*.9;lf.connect(lg).connect(g.gain);g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+.5);o.connect(g).connect(OUT());o.start(t);lf.start(t);o.stop(t+.5);lf.stop(t+.5)},
  /* 푸드덕: 날갯짓 한 번 = 낮은 '훅'(깃털이 공기를 미는 소리) + 몸통 '퉁' + 부드러운 '스슥'. 폰 스피커에서 째지지 않게 높은 음은 깎는다 */
- flap(dur=.8,rate=10,vol=.45){if(!AC)return;vol*=1.1;const t0=AC.currentTime+.01,end=t0+dur,D=OUT();let t=t0;
+ flap(dur=.8,rate=10,vol=.45){if(!AC)return;const t0=AC.currentTime+.01,end=t0+dur,D=OUT();let t=t0;
   while(t<end){const f=1-.45*(t-t0)/dur,v=Math.max(.01,vol*f*rnd(.7,1));
    {const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(500,1000);bp.Q.value=.6;lp.type='lowpass';lp.frequency.value=3200;
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*1.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.1,.15));s.connect(bp).connect(lp).connect(g).connect(D);s.start(t,rnd(0,.8),.18)}
@@ -537,11 +537,11 @@ const snd={
  grab(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(60,t+.09);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g).connect(OUT());o.start(t);o.stop(t+.11);
   const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),h=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.6;h.gain.setValueAtTime(.25,t);h.gain.exponentialRampToValueAtTime(.0001,t+.18);s.connect(bp).connect(h).connect(OUT());s.start(t,rnd(0,.8),.2)},
  /* 모이 뿌리기: 손바닥에서 '스르륵' + 낟알이 바닥에 '토도독' (작고 둔하게) */
- toss(){if(!AC)return;const t=AC.currentTime,D=AC.createGain();D.gain.value=1.1;D.connect(OUT());{const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.7;
+ toss(){if(!AC)return;const t=AC.currentTime,D=OUT();{const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.7;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.22);s.connect(bp).connect(g).connect(D);s.start(t,rnd(0,.8),.25)}
   for(let i=0;i<9;i++){const u=t+.18+rnd(0,.28),s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();bp.type='bandpass';bp.frequency.value=rnd(2400,3400);bp.Q.value=2.5;
    g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(rnd(.04,.09),u+.002);g.gain.exponentialRampToValueAtTime(.0001,u+.025);s.connect(bp).connect(g).connect(D);s.start(u,rnd(0,.8),.03)}},
- win(){if(!AC)return;[523,659,784,1047].forEach((f,i)=>{const t=AC.currentTime+i*.09,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.linearRampToValueAtTime(0,t+.16);o.connect(g).connect(OUT());o.start(t);o.stop(t+.17)})}
+ win(){if(!AC)return;[523,659,784,1047].forEach((f,i)=>{const t=AC.currentTime+i*.09,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.linearRampToValueAtTime(0,t+.16);o.connect(g).connect(OUT());o.start(t);o.stop(t+.17)})}
 };
 
 /* ---------- 흐름 ---------- */
