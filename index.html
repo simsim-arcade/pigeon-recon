@@ -100,7 +100,7 @@ button:disabled{opacity:.5;cursor:default}
       <li>비둘기를 눌러 <b>잡고</b>, 얼굴을 정면으로 마주보며 뭘 물었는지 확인.</li>
       <li>꽉 차서 더 안 오면 <b>소리지르기</b> 버튼(또는 스페이스바)으로 "아악~" 쫓아낸다.</li>
     </ol>
-    <p class="muted">60초. 찾을 때마다 +7초, 엉뚱한 비둘기를 범인으로 지목하면 -5초.</p>
+    <p class="muted">60초. 찾을 때마다 +5초, 엉뚱한 비둘기를 범인으로 지목하면 -3초.</p>
     <button class="go" id="startBtn" disabled>광장 준비 중…</button>
   </div></div>
   <div class="ov" id="faceOv" hidden><div class="card">
@@ -352,11 +352,11 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
  scene.fog.near=d+10;scene.fog.far=d+40}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 
-function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=4+Math.floor(Math.random()*4);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
+function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=6+Math.floor(Math.random()*5);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
 function spawn(nx,nz){
  const onField=pigeons.filter(p=>p.item===target&&p.state!=='out').length;let item=null;sinceTarget++;
- /* 수배 비둘기는 광장에 최대 두 마리, 한 마리도 없으면 더 빨리 나온다 */
- if(onField<2&&sinceTarget>=(onField?needTarget:Math.ceil(needTarget/2))){item=target;sinceTarget=0;needTarget=4+Math.floor(Math.random()*4)}
+ /* 수배 비둘기는 광장에 한 번에 한 마리, 새로 온 비둘기 6~10마리 중 한 마리꼴 */
+ if(onField<1&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=6+Math.floor(Math.random()*5)}
  else if(Math.random()<.65){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:0,gz:0,state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
   size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
@@ -466,8 +466,8 @@ function closeFace(){$('faceOv').hidden=true;held=null}
 function unhand(p){if(p.hand){p.m.g.remove(p.hand);p.hand=null}p.m.g.rotation.z=0}
 $('letGo').onclick=()=>{const p=held;if(!p)return;unhand(p);fleeP(p);snd.clap();snd.flap(1.2,12,.5);closeFace()};
 $('gotcha').onclick=()=>{const p=held;if(!p)return;
- if(p.item===target){score++;timeLeft+=7;removeP(p);toast('검거! +7초');snd.win();newTarget()}
- else{timeLeft=Math.max(0,timeLeft-5);unhand(p);fleeP(p);snd.clap();snd.flap(1.2,12,.5);toast(`그건 ${p.item.name}잖아… -5초`);snd.coo(true)}
+ if(p.item===target){score++;timeLeft+=5;removeP(p);toast('검거! +5초');snd.win();newTarget()}
+ else{timeLeft=Math.max(0,timeLeft-3);unhand(p);fleeP(p);snd.clap();snd.flap(1.2,12,.5);toast(`그건 ${p.item.name}잖아… -3초`);snd.coo(true)}
  closeFace()};
 
 /* ---------- 입력 ---------- */
