@@ -324,7 +324,7 @@ const FAM=['김','박','최','구','비','닭','왕'],GIV=['구구','둘기','�
 const TITLES=['광장 터줏대감','벤치 밑 실세','빵 브로커','분수대 건달','편의점 앞 단골','지하철 출구 수문장','전깃줄 위 철학자','공원 무단 점유자'];
 const camBase=new T.Vector3();
 /* 걸어 다닐 수 있는 바닥 = 화면에 보이는 바닥 전체(원근 때문에 사다리꼴). 먼 쪽은 벤치·분수대 앞까지 */
-const GB={zn:4,zf:-4,hn:6,hf:6},ZCAP=-7.4,rr=new T.Raycaster(),rp=new T.Plane(new T.Vector3(0,1,0),0);
+const GB={zn:4,zf:-4,hn:6,hf:6},ZCAP=-4.5,rr=new T.Raycaster(),rp=new T.Plane(new T.Vector3(0,1,0),0);
 const gHit=(x,y)=>{rr.setFromCamera(new T.Vector2(x,y),cam);const v=new T.Vector3();return rr.ray.intersectPlane(rp,v)?v:null};
 const hwAt=z=>GB.hn+(GB.hf-GB.hn)*(z-GB.zn)/(GB.zf-GB.zn);
 function clampP(p){p.z=Math.max(GB.zf2,Math.min(GB.zn-.35,p.z));const h=Math.max(.5,hwAt(p.z)-.45);p.x=Math.max(-h,Math.min(h,p.x));return p}
@@ -364,22 +364,39 @@ const lerpA=(a,b,t)=>{let d=b-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.2
 function step(dt,t){
  if(running){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;end()}}
  if(lift)animLift(dt,t);
+ const WK=pigeons.filter(p=>p.state==='walk');
  for(const p of pigeons.slice()){const m=p.m;let moving=false;
-  if(p.state==='in'){const dx=p.gx-p.x,dz=p.gz-p.z,d=Math.hypot(dx,dz),v=6*dt;
-   if(d<v){p.x=p.gx;p.z=p.gz;p.y=0;p.state='walk';if(Math.random()<.06)snd.coo(false,.06)}else{p.x+=dx/d*v;p.z+=dz/d*v;p.y=Math.min(4,d*.4);p.ang=Math.atan2(-dz,dx)}}
+  if(p.state==='in'){const dx=p.gx-p.x,dz=p.gz-p.z,d=Math.hypot(dx,dz),v=(p.hop?3.5:6)*dt;
+   if(d<v){p.x=p.gx;p.z=p.gz;p.y=0;p.state='walk';p.hop=false;if(Math.random()<.06)snd.coo(false,.06)}
+   else{p.x+=dx/d*v;p.z+=dz/d*v;p.y=p.hop?Math.sin(Math.PI*Math.min(1,1-d/p.h0))*.55:Math.min(4,d*.4);p.ang=Math.atan2(-dz,dx)}}
   else if(p.state==='walk'){p.life-=dt;if(p.life<=0){fleeP(p);continue}
    if(p.peck>0){p.peck-=dt;if(p.peck<=0&&p.food){eat(p.food);p.food=null}}
-   else{let best=null,bd=1e9;for(const f of feed){const d=Math.hypot(f.position.x-p.x,f.position.z-p.z);if(d<bd){bd=d;best=f}}
-    if(best&&bd<.42*p.size){p.peck=.5;p.food=best;p.ang=Math.atan2(-(best.position.z-p.z),best.position.x-p.x)}
-    else if(best&&bd<9){const v=(.85+p.size*.2)*dt,dx=best.position.x-p.x,dz=best.position.z-p.z;p.x+=dx/bd*v;p.z+=dz/bd*v;p.ang=Math.atan2(-dz,dx);moving=true}
-    else{p.idle-=dt;if(p.idle<=0){p.idle=rnd(1,3);p.wx=rnd(-1,1);p.wz=rnd(-.6,.6);if(Math.random()<.4)p.wx=p.wz=0}if(p.wx||p.wz){p.x+=p.wx*.35*dt;p.z+=p.wz*.35*dt;p.ang=Math.atan2(-p.wz,p.wx);moving=true}}
+   else{/* 비둘기마다 성격이 달라서(먹성·속도·시야) 먹이만 쫓지 않고 배회, 멍때리기, 깡충 뛰기를 섞는다 */
+    if(p.greed===undefined){p.greed=rnd(.3,.95);p.spd=rnd(.6,1.35);p.view=rnd(2.5,8);p.mode='wander';p.mt=rnd(0,.8);p.hd=p.ang;p.tf=null}
+    p.mt-=dt;if(p.tf&&!feed.includes(p.tf)){p.tf=null;if(p.mode==='seek')p.mt=Math.min(p.mt,rnd(0,.4))}
+    if(p.mt<=0){const r=Math.random();
+     const near=[];for(const f of feed){const d=Math.hypot(f.position.x-p.x,f.position.z-p.z);if(d<p.view)near.push([f,d])}
+     if(near.length&&r<p.greed){/* 가장 가까운 것만이 아니라, 덜 붐비는 먹이를 골라 흩어진다 */
+      let bestF=null,sc=1e9;for(const [f,d] of near){let c=0;for(const q of WK)if(q!==p&&Math.hypot(q.x-f.position.x,q.z-f.position.z)<1)c++;const v=d+c*1.4+rnd(0,2.5);if(v<sc){sc=v;bestF=f}}
+      p.tf=bestF;p.mode='seek';p.mt=rnd(1.5,4)}
+     else if(r<p.greed+.15){p.mode='idle';p.mt=rnd(.5,2.4);p.tf=null}
+     else if(Math.random()<.18){const a=rnd(0,6.28),dd=rnd(1,2.4),t2=clampP({x:p.x+Math.cos(a)*dd,z:p.z+Math.sin(a)*dd});p.state='in';p.hop=true;p.gx=t2.x;p.gz=t2.z;p.h0=Math.hypot(t2.x-p.x,t2.z-p.z)||1;p.mt=0;continue}
+     else{p.mode='wander';p.mt=rnd(1,3.5);p.hd+=rnd(-2,2);p.tf=null}}
+    let sp=0;
+    if(p.mode==='seek'&&p.tf){const dx=p.tf.position.x-p.x,dz=p.tf.position.z-p.z,d=Math.hypot(dx,dz);
+     if(d<.42*p.size){p.peck=.5;p.food=p.tf;p.ang=p.hd=Math.atan2(-dz,dx);if(Math.random()<.35)p.mt=0}
+     else{p.hd=lerpA(p.hd,Math.atan2(-dz,dx)+Math.sin(t*2.6+p.id)*.45,Math.min(1,dt*3));sp=(.55+.45*p.greed)*p.spd}}
+    else if(p.mode==='wander'){p.hd+=rnd(-1,1)*dt*2.5;sp=.32*p.spd;
+     /* 가장자리에 닿으면 안쪽으로 돌아선다 */
+     const c=clampP({x:p.x+Math.cos(p.hd)*.6,z:p.z-Math.sin(p.hd)*.6});if(Math.hypot(c.x-p.x-Math.cos(p.hd)*.6,c.z-p.z+Math.sin(p.hd)*.6)>.01)p.hd=lerpA(p.hd,Math.atan2(p.z-(GB.zn+GB.zf2)/2,-p.x),Math.min(1,dt*4))}
+    if(sp){p.x+=Math.cos(p.hd)*sp*dt;p.z-=Math.sin(p.hd)*sp*dt;p.ang=p.hd;moving=true}
     clampP(p)}}
   else if(p.state==='out'){p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=3*dt;p.ang=Math.atan2(-p.vz,p.vx);if(Math.abs(p.x)>16||p.z<-16||p.y>10){removeP(p);continue}}
   else continue;
   const fly=p.state!=='walk';if(moving)p.ph+=dt*11;
   m.g.position.set(p.x,p.y,p.z);m.g.rotation.y=lerpA(m.g.rotation.y,p.ang,Math.min(1,dt*10));m.g.rotation.z=fly?.12:0;
   m.fold.forEach(w=>w.visible=!fly);m.fly.forEach((w,i)=>{w.visible=fly;w.rotation.x=(i?1:-1)*(Math.sin(t*26+p.id)*.9+.1)});
-  m.head.position.x=.06+(moving?Math.sin(p.ph)*.028:0);
+  m.head.position.x=.06+(moving?Math.sin(p.ph)*.028:0);m.head.rotation.y=p.mode==='idle'&&p.state==='walk'?Math.sin(t*1.7+p.id)*.6:m.head.rotation.y*.9;
   m.neck.rotation.z+=((p.peck>0?-1.15:0)-m.neck.rotation.z)*Math.min(1,dt*14);
   m.legs.forEach((l,i)=>{l.visible=!fly||p.y<.3;l.rotation.z=moving?Math.sin(p.ph+i*Math.PI)*.5:0})}
  /* 와글와글: 서로 밀치며 겹치지 않게 */
