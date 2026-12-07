@@ -1,0 +1,14 @@
+{
+  "title": "비둘기 수색대",
+  "description": "광장에 모이를 뿌려 비둘기 떼를 부르고, 한 마리씩 잡아 얼굴을 마주 보며 수배 물건을 문 범인 비둘기를 찾아요. 너무 몰리면 \"아악!\" 소리질러 정리.",
+  "author": "심심풀이",
+  "category": "황당",
+  "emoji": "🕊️",
+  "thumbnail": "thumbnail.jpg",
+  "flags": { "short": true, "zero": false },
+  "controls": "바닥 누르기 → 모이 뿌리기 · 비둘기 누르기 → 잡아서 얼굴 확인 · 소리지르기 버튼(스페이스바) → 쫓아내기",
+  "repo": "https://github.com/simsim-arcade/pigeon-recon",
+  "i18n": {
+    "en": { "title": "Pigeon Recon", "description": "Scatter seeds to summon a flock, grab pigeons one by one, look them in the face and find the one holding the wanted item. Too crowded? Scream \"AAAH!\" to clear the square.", "controls": "Tap ground → scatter seeds · Tap a pigeon → grab and inspect · Scream button (Space) → scare them off" }
+  }
+}
