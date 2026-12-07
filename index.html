@@ -247,9 +247,9 @@ function makePigeon(o,hd){const g=new T.Group();
  /* 목과 머리 */
  const neck=new T.Group();neck.position.set(.15,.42,0);g.add(neck);neck.add(mesh(NECK_G,RM.neck,[.1,.135,.095],[.005,.035,0]));
  const head=new T.Group();head.position.set(.06,.145,0);neck.add(head);head.add(mesh(headGeo,RM.head));
- [1,-1].forEach(s=>{const e=new T.Group();e.position.set(.03,.02,s*.0735);e.rotation.y=s>0?.22:Math.PI-.22;head.add(e);
+ [1,-1].forEach(s=>{const e=new T.Group();e.position.set(.0304,.0203,s*.0628);e.lookAt(.0304+.27,.0203+.23,s*(.0628+.93));head.add(e);
   e.add(mesh(IRIS_G,RM.eye,[1.15,1.15,1],[0,0,.0006],null,false));
-  if(hd)e.add(mesh(G.sph,PM.cornea,[.02,.02,.008],[0,0,0],null,false))});
+  if(hd)e.add(mesh(G.sph,PM.cornea,[.0195,.0195,.005],[0,0,0],null,false))});
  head.add(mesh(CERE_G,RM.beak,null,null,null,false));head.add(mesh(BEAK_G,RM.beak,null,null,null,false));
  const anchor=new T.Group();anchor.position.set(.138,-.014,0);head.add(anchor);
  /* 다리: 비늘 있는 붉은 발 사진 + 앞발가락 셋, 뒷발가락 하나, 발톱 */
