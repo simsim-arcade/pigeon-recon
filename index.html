@@ -417,7 +417,7 @@ function shareText(n){return LANG==='en'?(n?`I busted ${n} wanted pigeon${n===1?
 async function shareResult(){const url=GAME_URL+(LANG==='en'?'?lang=en':''),text=shareText(score);
  /* 폰·태블릿(터치)만 기기 공유 창, PC는 바로 복사 */
  const mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||matchMedia('(pointer:coarse)').matches;
- if(mobile&&navigator.share){try{await navigator.share({text:text+'\n'+url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(mobile&&navigator.share){try{await navigator.share({title:L('title'),text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(text+'\n'+url);toast(L('copied'),false,'pill')}catch(e){toast(L('copyFail'),false,'pill')}}
 let lastBest=0;function endText(){$('endScore').textContent=countTxt(score);$('endTitle').textContent=score?L('endT'):L('endZero');$('endBest').textContent=L('best')+countTxt(lastBest)}
 i18nHook=()=>{if(target&&target.k&&$('tName').textContent!=='-')$('tName').textContent=itemName(target);if(held)faceText(held);if(!$('endOv').hidden)endText();const sb=$('startBtn');if(!sb.disabled)sb.textContent=L('start')};
