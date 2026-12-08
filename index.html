@@ -446,7 +446,7 @@ function sizeShot(){const w=$('shot').clientWidth,h=$('shot').clientHeight;if(!w
 
 /* 손이 위에서 내려와 덥석 → 버둥대는 채로 들어 올림 → 클로즈업 */
 let lift=null;
-function grab(p){if(Math.random()<.07){ensureAudio();snd.grab();snd.flap(.9,15,.55);fleeP(p);toast('앗, 놓쳤다! 푸드덕…');return}
+function grab(p){if(Math.random()<.1){ensureAudio();snd.grab();snd.flap(.9,15,.55);fleeP(p);toast('앗, 놓쳤다! 푸드덕…');return}
  held=p;p.state='held';ensureAudio();snd.grab();snd.coo(true);snd.flap(.6,12,.4);openFace(p)}
 function animLift(dt,t){const L=lift,p=L.p,m=p.m;L.t+=dt;const ez=k=>1-(1-k)**3;
  if(L.t<.32){p.hand.position.y=2.4*(1-ez(L.t/.32));m.neck.rotation.z=-.3*Math.sin(L.t*30)}
