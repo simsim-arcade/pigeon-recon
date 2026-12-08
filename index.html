@@ -27,6 +27,10 @@ h1,h2,.big{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400
 .stat{font-family:"Black Han Sans",sans-serif;font-size:22px;white-space:nowrap}
 .stat span{font:13px "Gowun Dodum",sans-serif;opacity:.7;margin-right:4px}
 .stat.low{color:var(--orange)}
+.lang{flex:none;display:inline-flex;border:1px solid #ffffff40;border-radius:999px;background:#0000002e;padding:2px;cursor:pointer;font:13px/1 "Gowun Dodum",sans-serif;color:inherit}
+.lang{align-items:center}.lang span{display:inline-block;min-width:30px;text-align:center;padding:6px 8px;line-height:1;border-radius:999px;opacity:.6}
+.lang span.on{background:var(--orange);color:#fff;opacity:1;font-weight:700}
+.lang:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .fig{position:relative;height:clamp(400px,66vh,700px);background:#8c8476;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;display:block}
 .toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;font-family:"Black Han Sans",sans-serif;font-size:clamp(16px,5vw,24px);max-width:94%;text-align:center;color:#fff;-webkit-text-stroke:5px #000a;paint-order:stroke fill;white-space:normal;text-wrap:balance;animation:up 1.4s ease-out forwards;z-index:1}
@@ -84,51 +88,83 @@ button:disabled{opacity:.5;cursor:default}
 </head>
 <body>
 <div class="hud">
-  <h1>비둘기 수색대</h1>
-  <div class="target" aria-live="polite"><img id="tIcon" alt=""><div><div style="font-size:12px;opacity:.7">수배 물건</div><b id="tName">-</b></div></div>
-  <div class="stat"><span>찾음</span><b id="score">0</b></div>
-  <div class="stat" id="timeBox"><span>남은 시간</span><b id="time">60</b></div>
+  <h1 data-i18n="title">비둘기 수색대</h1>
+  <div class="target" aria-live="polite"><img id="tIcon" alt=""><div><div style="font-size:12px;opacity:.7" data-i18n="wanted">수배 물건</div><b id="tName">-</b></div></div>
+  <div class="stat"><span data-i18n="found">찾음</span><b id="score">0</b></div>
+  <div class="stat" id="timeBox"><span data-i18n="timeleft">남은 시간</span><b id="time">60</b></div>
+  <button class="lang" id="langBtn" type="button" aria-label="Language / 언어"><span data-l="ko">한</span><span data-l="en">EN</span></button>
 </div>
 <div class="fig" id="fig">
-  <canvas id="cv" aria-label="3D 광장. 바닥을 누르면 모이를 뿌리고, 비둘기를 누르면 잡습니다."></canvas>
+  <canvas id="cv" data-i18n-aria="canvas" aria-label="3D 광장. 바닥을 누르면 모이를 뿌리고, 비둘기를 누르면 잡습니다."></canvas>
   <div class="ov" id="startOv"><div class="card intro">
-    <h2>비둘기 수색대</h2>
-    <p class="sound">소리를 켜고 플레이하세요<small>게임을 훨씬 더 재미있게 즐길 수 있어요</small></p>
-    <p class="muted">광장 어딘가에 수배 물건을 물고 다니는 비둘기가 있다.</p>
+    <h2 data-i18n="title">비둘기 수색대</h2>
+    <p class="sound" data-i18n-html="sound">소리를 켜고 플레이하세요<small>게임을 훨씬 더 재미있게 즐길 수 있어요</small></p>
+    <p class="muted" data-i18n="intro">광장 어딘가에 수배 물건을 물고 다니는 비둘기가 있다.</p>
     <ol>
-      <li>바닥을 눌러 <b>모이</b>를 뿌리면 비둘기가 몰려온다.</li>
-      <li>비둘기를 눌러 <b>잡고</b>, 얼굴을 정면으로 마주보며 뭘 물었는지 확인.</li>
-      <li>꽉 차서 더 안 오면 <b>소리지르기</b> 버튼(또는 스페이스바)으로 "아악~" 쫓아낸다.</li>
+      <li data-i18n-html="r1">바닥을 눌러 <b>모이</b>를 뿌리면 비둘기가 몰려온다.</li>
+      <li data-i18n-html="r2">비둘기를 눌러 <b>잡고</b>, 얼굴을 정면으로 마주보며 뭘 물었는지 확인.</li>
+      <li data-i18n-html="r3">꽉 차서 더 안 오면 <b>소리지르기</b> 버튼(또는 스페이스바)으로 "아악~" 쫓아낸다.</li>
     </ol>
-    <p class="muted">60초. 찾을 때마다 +5초, 엉뚱한 비둘기를 범인으로 지목하면 -3초.</p>
+    <p class="muted" data-i18n="rules">60초. 찾을 때마다 +5초, 엉뚱한 비둘기를 범인으로 지목하면 -3초.</p>
     <button class="go" id="startBtn" disabled>광장 준비 중…</button>
   </div></div>
   <div class="ov" id="faceOv" hidden><div class="card">
-    <div class="shot" id="shot"><span class="tag">신원 확인 중</span></div>
+    <div class="shot" id="shot"><span class="tag" data-i18n="checking">신원 확인 중</span></div>
     <div class="who" id="who"></div>
     <div class="muted" id="what"></div>
-    <div class="row"><button class="no" id="letGo">놓아주기</button><button class="ok" id="gotcha">이 녀석이다!</button></div>
+    <div class="row"><button class="no" id="letGo" data-i18n="letgo">놓아주기</button><button class="ok" id="gotcha" data-i18n="gotcha">이 녀석이다!</button></div>
   </div></div>
   <div class="ov" id="endOv" hidden><div class="card">
     <h2 id="endTitle">수색 종료</h2>
     <p class="big" style="font-size:clamp(36px,12vw,52px);margin:6px 0" id="endScore">0마리</p>
     <p class="muted" id="endBest"></p>
-    <button class="go" id="againBtn">한 번 더</button>
+    <button class="go" id="againBtn" data-i18n="again">한 번 더</button>
   </div></div>
 </div>
 <div class="bar">
-  <button class="yell" id="yellBtn">소리지르기</button>
+  <button class="yell" id="yellBtn" data-i18n="yell">소리지르기</button>
   <button class="ghost" id="micBtn" hidden>마이크로 지르기</button>
   <div class="meter" id="meter"><i id="meterI"></i></div>
-  <div class="note" id="micNote">비둘기가 너무 많으면 소리지르기! PC에서는 스페이스바도 돼요.</div>
+  <div class="note" id="micNote" data-i18n="note">비둘기가 너무 많으면 소리지르기! PC에서는 스페이스바도 돼요.</div>
 </div>
-<p class="foot">3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요. 비둘기, 광장, 물건은 모두 코드로 빚은 모델이라 사진 같은 실사보다는 실사풍에 가까워요. 수배 물건 9종과 60초 모드는 임시 기본값이에요.</p>
+<p class="foot" data-i18n="foot">3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요. 비둘기, 광장, 물건은 모두 코드로 빚은 모델이라 사진 같은 실사보다는 실사풍에 가까워요. 수배 물건 9종과 60초 모드는 임시 기본값이에요.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
+/* ---------- 한국어 / English ---------- */
+const STR={ko:{title:'비둘기 수색대',wanted:'수배 물건',found:'찾음',timeleft:'남은 시간',canvas:'3D 광장. 바닥을 누르면 모이를 뿌리고, 비둘기를 누르면 잡습니다.',
+ sound:'소리를 켜고 플레이하세요<small>게임을 훨씬 더 재미있게 즐길 수 있어요</small>',intro:'광장 어딘가에 수배 물건을 물고 다니는 비둘기가 있다.',
+ r1:'바닥을 눌러 <b>모이</b>를 뿌리면 비둘기가 몰려온다.',r2:'비둘기를 눌러 <b>잡고</b>, 얼굴을 정면으로 마주보며 뭘 물었는지 확인.',r3:'꽉 차서 더 안 오면 <b>소리지르기</b> 버튼(또는 스페이스바)으로 "아악~" 쫓아낸다.',
+ rules:'60초. 찾을 때마다 +5초, 엉뚱한 비둘기를 범인으로 지목하면 -3초.',loading:'광장 준비 중…',start:'수색 시작',fail3d:'3D 엔진을 불러오지 못했어요. 새로고침해 주세요.',
+ checking:'신원 확인 중',letgo:'놓아주기',gotcha:'이 녀석이다!',endT:'수색 종료',endZero:'한 마리도 못 잡았다…',again:'한 번 더',best:'내 최고 기록: ',yell:'소리지르기',micOn:'마이크 켜짐',
+ note:'비둘기가 너무 많으면 소리지르기! PC에서는 스페이스바도 돼요.',micTry:'크게 "아악!" 하고 질러 보세요. 버튼도 계속 쓸 수 있어요.',micFail:'마이크를 쓸 수 없어요. 소리지르기 버튼(또는 스페이스바)을 누르면 아저씨가 대신 질러 드려요.',
+ full:'자리가 없다구구… 소리질러 정리!',miss:'앗, 놓쳤다! 푸드덕…',catch:'검거! +5초',has:'부리에 뭔가 물고 있다. 수배 물건이 맞나?',none:'아무것도 안 물었다. 그냥 배고픈 비둘기.',
+ foot:'3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요.'},
+en:{title:'Pigeon Recon',wanted:'Wanted',found:'Found',timeleft:'Time',canvas:'3D plaza. Tap the ground to scatter seeds, tap a pigeon to grab it.',
+ sound:'Turn your sound on<small>The game is way more fun with it</small>',intro:'Somewhere in this plaza, a pigeon is carrying a wanted item.',
+ r1:'Tap the ground to scatter <b>seeds</b> and the pigeons flock in.',r2:'Tap a pigeon to <b>grab</b> it, look it in the face and check its beak.',r3:'Too crowded? Hit <b>Scream</b> (or Space) and "AAAH!" them away.',
+ rules:'60 seconds. +5s for every catch, -3s for accusing the wrong pigeon.',loading:'Setting up the plaza…',start:'Start search',fail3d:'Couldn\'t load the 3D engine. Please refresh.',
+ checking:'ID check',letgo:'Let go',gotcha:'It\'s this one!',endT:'Search over',endZero:'Didn\'t catch a single one…',again:'Again',best:'My best: ',yell:'Scream',micOn:'Mic on',
+ note:'Too many pigeons? Scream! On PC, Space works too.',micTry:'Go on, yell "AAAH!" The button still works too.',micFail:'Can\'t use the mic. Press Scream (or Space) and the old man will yell for you.',
+ full:'No room, coo… Scream to clear them out!',miss:'Oops, it got away! Flap flap…',catch:'Busted! +5s',has:'It\'s holding something. Is that the wanted item?',none:'Nothing in its beak. Just a hungry pigeon.',
+ foot:'3D version. The feathers, neck, eyes, beak and feet use photo textures; all sounds are synthesized in the browser.'}};
+const ITEM_EN={gring:'Gold ring',sring:'Silver ring',key:'Key',fries:'French fries',bread:'Slice of bread',teeth:'Dentures',lotto:'Winning lotto ticket',sock:'Lonely sock',pod:'One wireless earbud'};
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q)return q.startsWith('ko')?'ko':'en';const v=localStorage.getItem('pigeon-lang');if(v)return v}catch(e){}return (navigator.language||'ko').startsWith('ko')?'ko':'en'})();
+const L=k=>STR[LANG][k]??STR.ko[k];
+const itemName=it=>LANG==='en'?ITEM_EN[it.k]:it.name;
+const countTxt=n=>LANG==='en'?n+(n===1?' pigeon':' pigeons'):n+'마리';
+const wrongTxt=it=>LANG==='en'?`Nope, that's the ${itemName(it).toLowerCase()}… -3s`:`그건 ${it.name}잖아… -3초`;
+let i18nHook=()=>{};
+function applyLang(){document.documentElement.lang=LANG;document.title=L('title');
+ document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=L(e.dataset.i18n));
+ document.querySelectorAll('[data-i18n-html]').forEach(e=>e.innerHTML=L(e.dataset.i18nHtml));
+ document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.i18nAria)));
+ document.querySelectorAll('#langBtn span').forEach(e=>e.classList.toggle('on',e.dataset.l===LANG));i18nHook()}
+$('langBtn').onclick=()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('pigeon-lang',LANG)}catch(e){}applyLang()};
+applyLang();$('startBtn').textContent=L('loading');
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
-if(!window.THREE){$('startBtn').textContent='3D 엔진을 불러오지 못했어요. 새로고침해 주세요.'}else{
+if(!window.THREE){$('startBtn').textContent=L('fail3d')}else{
 const T=THREE,fig=$('fig'),cv=$('cv');
 
 /* ---------- 텍스처 ---------- */
@@ -339,6 +375,8 @@ const PS=1.6;
 let pigeons=[],feed=[],running=false,timeLeft=60,score=0,target=ITEMS[0],sinceTarget=0,needTarget=4,held=null,lastYell=-9,shake=0,idc=1,last=0;
 const MAXP=()=>Math.min(70,45+score*3);let murmur=0;
 const FAM=['김','박','최','구','비','닭','왕'],GIV=['구구','둘기','꾸룩','모이','빵순','날개','발톱','부리'];
+const FAM_EN=['Kim','Park','Choi','Koo','Bee','Chick','King'],GIV_EN=['Coo','Pidge','Gurgle','Seedy','Breadie','Wingy','Clawy','Beaky'];
+const TITLES_EN=['Plaza Old-Timer','Under-Bench Boss','Bread Broker','Fountain Thug','Corner-Store Regular','Subway Exit Gatekeeper','Power-Line Philosopher','Park Squatter'];
 const TITLES=['광장 터줏대감','벤치 밑 실세','빵 브로커','분수대 건달','편의점 앞 단골','지하철 출구 수문장','전깃줄 위 철학자','공원 무단 점유자'];
 const camBase=new T.Vector3();
 /* 걸어 다닐 수 있는 바닥 = 화면에 보이는 바닥 전체(원근 때문에 사다리꼴). 먼 쪽은 벤치·분수대 앞까지 */
@@ -357,20 +395,23 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
  scene.fog.near=d+10;scene.fog.far=d+40}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 
-function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=6+Math.floor(Math.random()*5);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
+function faceText(p){$('who').textContent=LANG==='en'?`${TITLES_EN[p.ti]} ${GIV_EN[p.gi]} ${FAM_EN[p.fi]}`:`${TITLES[p.ti]} ${FAM[p.fi]}${GIV[p.gi]}`;$('what').textContent=p.item?L('has'):L('none')}
+let lastBest=0;function endText(){$('endScore').textContent=countTxt(score);$('endTitle').textContent=score?L('endT'):L('endZero');$('endBest').textContent=L('best')+countTxt(lastBest)}
+i18nHook=()=>{if(target&&target.k&&$('tName').textContent!=='-')$('tName').textContent=itemName(target);if(held)faceText(held);if(!$('endOv').hidden)endText();const sb=$('startBtn');if(!sb.disabled)sb.textContent=L('start')};
+function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=6+Math.floor(Math.random()*5);$('tName').textContent=itemName(target);$('tIcon').src=target.icon||''}
 function spawn(nx,nz){
  const onField=pigeons.filter(p=>p.item===target&&p.state!=='out').length;let item=null;sinceTarget++;
  /* 수배 비둘기는 광장에 한 번에 한 마리, 새로 온 비둘기 6~10마리 중 한 마리꼴 */
  if(onField<1&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=6+Math.floor(Math.random()*5)}
  else if(Math.random()<.61){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:0,gz:0,state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
-  size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
+  size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),fi:rnd(0,7)|0,gi:rnd(0,8)|0,ti:rnd(0,8)|0,derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
  {const t=clampP({x:nx+rnd(-1.2,1.2),z:nz+rnd(-1,1)});o.gx=t.x;o.gz=t.z}
  o.m=makePigeon(o);o.m.g.scale.setScalar(PS*o.size);o.m.g.position.set(o.x,o.y,o.z);o.m.hit.userData.p=o;scene.add(o.m.g);pigeons.push(o)}
 const feedGeo=new T.SphereGeometry(.05,8,6),feedMat=std({color:'#c39548',roughness:.8});
 function throwFeed(x,z){for(let i=0;i<16;i++){if(feed.length>500)break;const a=rnd(0,6.3),r=Math.sqrt(Math.random())*.7,m=new T.Mesh(feedGeo,feedMat);m.position.set(x+Math.cos(a)*r,.03,z+Math.sin(a)*r);m.scale.y=.6;m.castShadow=true;scene.add(m);feed.push(m)}
  snd.toss();const n=pigeons.filter(p=>p.state!=='out').length,room=MAXP()-n;
- if(room<=0){toast('자리가 없다구구… 소리질러 정리!');return}
+ if(room<=0){toast(L('full'));return}
  const k=Math.min(room,4+Math.floor(Math.random()*5));for(let i=0;i<k;i++)setTimeout(()=>running&&spawn(x,z),i*rnd(60,160));setTimeout(()=>snd.flap(.7,13,.18),300)}
 function toast(t,big){const d=document.createElement('div');d.className='toast'+(big?' big':'');d.textContent=t;fig.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function eat(f){const i=feed.indexOf(f);if(i>=0){feed.splice(i,1);scene.remove(f)}}
@@ -446,7 +487,7 @@ function sizeShot(){const w=$('shot').clientWidth,h=$('shot').clientHeight;if(!w
 
 /* 손이 위에서 내려와 덥석 → 버둥대는 채로 들어 올림 → 클로즈업 */
 let lift=null;
-function grab(p){if(Math.random()<.1){ensureAudio();snd.grab();snd.flap(.9,15,.55);fleeP(p);toast('앗, 놓쳤다! 푸드덕…');return}
+function grab(p){if(Math.random()<.1){ensureAudio();snd.grab();snd.flap(.9,15,.55);fleeP(p);toast(L('miss'));return}
  held=p;p.state='held';ensureAudio();snd.grab();snd.coo(true);snd.flap(.6,12,.4);openFace(p)}
 function animLift(dt,t){const L=lift,p=L.p,m=p.m;L.t+=dt;const ez=k=>1-(1-k)**3;
  if(L.t<.32){p.hand.position.y=2.4*(1-ez(L.t/.32));m.neck.rotation.z=-.3*Math.sin(L.t*30)}
@@ -457,7 +498,7 @@ function animLift(dt,t){const L=lift,p=L.p,m=p.m;L.t+=dt;const ez=k=>1-(1-k)**3;
  if(L.t>=.95){lift=null;openFace(p)}}
 function openFace(p){p.m.g.visible=false;
  if(cp)cs.remove(cp.g);cp=makePigeon(p,true);cp.g.add(makeHand());cp.g.rotation.y=-Math.PI/2;cs.add(cp.g);cOpen=0;cp.st=0;cp.next=.9;
- $('who').textContent=`${p.title} ${p.name}`;$('what').textContent=p.item?'부리에 뭔가 물고 있다. 수배 물건이 맞나?':'아무것도 안 물었다. 그냥 배고픈 비둘기.';
+ faceText(p);
  $('gotcha').disabled=!p.item;$('faceOv').hidden=false;sizeShot();$('letGo').focus()}
 function renderShot(t,dt){cOpen+=dt;const a=Math.sin(t*.5)*.35,z=Math.min(1,cOpen*2.5),dist=1.6-z*.85;
  ccam.position.set(Math.sin(a)*dist,.52+(1-z)*.25,.2+Math.cos(a)*dist);ccam.lookAt(0,.48,.2);
@@ -472,8 +513,8 @@ function closeFace(){$('faceOv').hidden=true;held=null}
 function unhand(p){if(p.hand){p.m.g.remove(p.hand);p.hand=null}p.m.g.rotation.z=0}
 $('letGo').onclick=()=>{const p=held;if(!p)return;unhand(p);fleeP(p);snd.clap();snd.flap(1.2,12,.5);closeFace()};
 $('gotcha').onclick=()=>{const p=held;if(!p)return;
- if(p.item===target){score++;timeLeft+=5;removeP(p);toast('검거! +5초');snd.win();newTarget()}
- else{timeLeft=Math.max(0,timeLeft-3);unhand(p);fleeP(p);snd.clap();snd.flap(1.2,12,.5);toast(`그건 ${p.item.name}잖아… -3초`);snd.coo(true)}
+ if(p.item===target){score++;timeLeft+=5;removeP(p);toast(L('catch'));snd.win();newTarget()}
+ else{timeLeft=Math.max(0,timeLeft-3);unhand(p);fleeP(p);snd.clap();snd.flap(1.2,12,.5);toast(wrongTxt(p.item));snd.coo(true)}
  closeFace()};
 
 /* ---------- 입력 ---------- */
@@ -500,8 +541,8 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&running&&!held&&e.target.tag
 let micOn=false,an=null,buf=null,loud=0;
 $('micBtn').onclick=async()=>{ensureAudio();if(micOn)return;
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});an=AC.createAnalyser();an.fftSize=1024;buf=new Uint8Array(an.fftSize);AC.createMediaStreamSource(st).connect(an);micOn=true;
-  $('micBtn').textContent='마이크 켜짐';$('meter').style.display='block';$('micNote').textContent='크게 "아악!" 하고 질러 보세요. 버튼도 계속 쓸 수 있어요.';listen()}
- catch(err){$('micBtn').disabled=true;$('micNote').textContent='마이크를 쓸 수 없어요. 소리지르기 버튼(또는 스페이스바)을 누르면 아저씨가 대신 질러 드려요.'}};
+  $('micBtn').textContent=L('micOn');$('meter').style.display='block';$('micNote').textContent=L('micTry');listen()}
+ catch(err){$('micBtn').disabled=true;$('micNote').textContent=L('micFail')}};
 function listen(){an.getByteTimeDomainData(buf);let s=0;for(const v of buf){const x=(v-128)/128;s+=x*x}const rms=Math.sqrt(s/buf.length);
  $('meterI').style.width=Math.min(100,rms*300)+'%';loud=rms>.22?loud+1:0;if(loud>5){loud=0;yell()}requestAnimationFrame(listen)}
 
@@ -547,13 +588,13 @@ const snd={
 function start(){ensureAudio();lift=null;pigeons.forEach(p=>scene.remove(p.m.g));pigeons=[];clearFeed();score=0;timeLeft=60;held=null;newTarget();running=true;
  $('startOv').hidden=$('endOv').hidden=$('faceOv').hidden=true;for(let i=0;i<4;i++)spawn(rnd(-4,4),rnd(-2,3))}
 function end(){running=false;lift=null;closeFace();let best=0;try{best=+localStorage.getItem('pigeon-best')||0;if(score>best){localStorage.setItem('pigeon-best',score);best=score}}catch(e){best=Math.max(best,score)}
- $('endScore').textContent=score+'마리';$('endTitle').textContent=score?'수색 종료':'한 마리도 못 잡았다…';$('endBest').textContent='내 최고 기록: '+best+'마리';$('endOv').hidden=false;$('againBtn').focus()}
+ lastBest=best;endText();$('endOv').hidden=false;$('againBtn').focus()}
 $('startBtn').onclick=start;$('againBtn').onclick=start;
 function hud(){$('time').textContent=Math.ceil(timeLeft);$('score').textContent=score;$('timeBox').classList.toggle('low',running&&timeLeft<10)}
 function loop(ms){const t=ms/1000,dt=Math.min(.05,t-(last||t));last=t;step(dt,t);R.render(scene,cam);if(held&&cp)renderShot(t,dt);hud();requestAnimationFrame(loop)}
 addEventListener('resize',()=>held&&sizeShot());
 for(let i=0;i<6;i++)spawn(rnd(-4,4),rnd(-2,3));
-$('startBtn').disabled=false;$('startBtn').textContent='수색 시작';
+$('startBtn').disabled=false;$('startBtn').textContent=L('start');
 requestAnimationFrame(loop);
 }}
 </script>
