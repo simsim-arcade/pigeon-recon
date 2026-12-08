@@ -46,8 +46,9 @@ h1,h2,.big{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400
 .lang:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .fig{position:relative;height:clamp(400px,66vh,700px);background:#8c8476;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;display:block}
-.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;font-family:"Black Han Sans",sans-serif;font-size:clamp(16px,5vw,24px);max-width:94%;text-align:center;color:#fff;-webkit-text-stroke:5px #000a;paint-order:stroke fill;white-space:normal;text-wrap:balance;animation:up 1.4s ease-out forwards;z-index:1}
+.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;font-family:"Black Han Sans",sans-serif;font-size:clamp(16px,5vw,24px);max-width:94%;text-align:center;color:#fff;-webkit-text-stroke:5px #000a;paint-order:stroke fill;white-space:normal;text-wrap:balance;animation:up 1.4s ease-out forwards;z-index:5}
 .toast.big{font-size:clamp(48px,10vw,88px)}
+.toast.pill{top:auto;bottom:18px;transform:translateX(-50%);background:#1d2430eb;-webkit-text-stroke:0;padding:10px 18px;border-radius:999px;font-size:16px;white-space:nowrap}
 @keyframes up{0%{opacity:0;margin-top:20px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-30px}}
 .fig.quake{animation:quake .55s linear}
 @keyframes quake{0%,100%{transform:none}10%{transform:translate(-9px,4px)}20%{transform:translate(8px,-6px)}30%{transform:translate(-7px,-3px)}40%{transform:translate(6px,5px)}55%{transform:translate(-4px,2px)}70%{transform:translate(3px,-2px)}85%{transform:translate(-1px,1px)}}
@@ -413,10 +414,11 @@ const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 function faceText(p){$('who').textContent=LANG==='en'?`${TITLES_EN[p.ti]} ${GIV_EN[p.gi]} ${FAM_EN[p.fi]}`:`${TITLES[p.ti]} ${FAM[p.fi]}${GIV[p.gi]}`;$('what').textContent=p.item?L('has'):L('none')}
 const GAME_URL='https://simsim-pigeon-recon.vercel.app/';
 function shareText(n){return LANG==='en'?(n?`I busted ${n} wanted pigeon${n===1?'':'s'} in Pigeon Recon! 🕊️ Can you beat me?`:'Caught zero pigeons in Pigeon Recon… 🕊️ Can you do better?'):(n?`비둘기 수색대에서 수배 비둘기 ${n}마리 검거! 🕊️ 너도 광장에서 찾아봐`:'비둘기 수색대에서 한 마리도 못 잡았다… 🕊️ 너는 찾을 수 있을까?')}
-async function shareResult(){const b=$('shareBtn'),url=GAME_URL+(LANG==='en'?'?lang=en':''),text=shareText(score);
- const flash=k=>{b.textContent=L(k);clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=L('share'),1600)};
- if(navigator.share){try{await navigator.share({title:L('title'),text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
- try{await navigator.clipboard.writeText(text+'\n'+url);flash('copied')}catch(e){flash('copyFail')}}
+async function shareResult(){const url=GAME_URL+(LANG==='en'?'?lang=en':''),text=shareText(score);
+ /* 폰·태블릿(터치)만 기기 공유 창, PC는 바로 복사 */
+ const mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||matchMedia('(pointer:coarse)').matches;
+ if(mobile&&navigator.share){try{await navigator.share({title:L('title'),text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+'\n'+url);toast(L('copied'),false,'pill')}catch(e){toast(L('copyFail'),false,'pill')}}
 let lastBest=0;function endText(){$('endScore').textContent=countTxt(score);$('endTitle').textContent=score?L('endT'):L('endZero');$('endBest').textContent=L('best')+countTxt(lastBest)}
 i18nHook=()=>{if(target&&target.k&&$('tName').textContent!=='-')$('tName').textContent=itemName(target);if(held)faceText(held);if(!$('endOv').hidden)endText();const sb=$('startBtn');if(!sb.disabled)sb.textContent=L('start')};
 function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=6+Math.floor(Math.random()*5);$('tName').textContent=itemName(target);$('tIcon').src=target.icon||''}
@@ -434,7 +436,7 @@ function throwFeed(x,z){for(let i=0;i<16;i++){if(feed.length>500)break;const a=r
  snd.toss();const n=pigeons.filter(p=>p.state!=='out').length,room=MAXP()-n;
  if(room<=0){toast(L('full'));return}
  const k=Math.min(room,4+Math.floor(Math.random()*5));for(let i=0;i<k;i++)setTimeout(()=>running&&spawn(x,z),i*rnd(60,160));setTimeout(()=>snd.flap(.7,13,.18),300)}
-function toast(t,big){const d=document.createElement('div');d.className='toast'+(big?' big':'');d.textContent=t;fig.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function toast(t,big,cls){const d=document.createElement('div');d.className='toast'+(big?' big':'')+(cls?' '+cls:'');d.textContent=t;fig.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function eat(f){const i=feed.indexOf(f);if(i>=0){feed.splice(i,1);scene.remove(f)}}
 function clearFeed(){feed.forEach(f=>scene.remove(f));feed=[]}
 function removeP(p){scene.remove(p.m.g);pigeons=pigeons.filter(q=>q!==p)}
