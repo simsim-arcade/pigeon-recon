@@ -357,11 +357,11 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
  scene.fog.near=d+10;scene.fog.far=d+40}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 
-function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=7+Math.floor(Math.random()*5);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
+function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=6+Math.floor(Math.random()*5);$('tName').textContent=target.name;$('tIcon').src=target.icon||''}
 function spawn(nx,nz){
  const onField=pigeons.filter(p=>p.item===target&&p.state!=='out').length;let item=null;sinceTarget++;
- /* 수배 비둘기는 광장에 한 번에 한 마리, 새로 온 비둘기 7~11마리 중 한 마리꼴 */
- if(onField<1&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=7+Math.floor(Math.random()*5)}
+ /* 수배 비둘기는 광장에 한 번에 한 마리, 새로 온 비둘기 6~10마리 중 한 마리꼴 */
+ if(onField<1&&sinceTarget>=needTarget){item=target;sinceTarget=0;needTarget=6+Math.floor(Math.random()*5)}
  else if(Math.random()<.61){const look=target.k==='gring'?'sring':target.k==='sring'?'gring':null;item=(look&&Math.random()<.35)?ITEMS.find(i=>i.k===look):pick(ITEMS.filter(i=>i!==target))}
  const side=Math.random()<.5?-1:1,o={id:idc++,x:side*12,z:rnd(-6,2),y:4,gx:0,gz:0,state:'in',ang:0,ph:Math.random()*6,peck:0,life:rnd(28,42),idle:0,item,
   size:rnd(.92,1.12),col:pick(['#ffffff','#f1f3fa','#fff3ea','#e2e5ec','#d2d5dc','#f6f0f0']),name:pick(FAM)+pick(GIV),title:pick(TITLES),derp:[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]};
