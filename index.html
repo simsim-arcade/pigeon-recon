@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="광장에 모이를 뿌려 비둘기 떼를 부르고, 한 마리씩 잡아 얼굴을 마주 보며 수배 물건을 문 범인 비둘기를 찾아요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="심심풀이닷컴">
+<meta property="og:title" content="비둘기 수색대">
+<meta property="og:description" content="광장에 모이를 뿌려 비둘기 떼를 부르고, 한 마리씩 잡아 얼굴을 마주 보며 수배 물건을 문 범인 비둘기를 찾아요.">
+<meta property="og:url" content="https://simsim-pigeon-recon.vercel.app/">
+<meta property="og:image" content="https://simsim-pigeon-recon.vercel.app/thumbnail.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="400">
+<meta property="og:image:alt" content="광장을 가득 메운 비둘기 떼">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://simsim-pigeon-recon.vercel.app/thumbnail.jpg">
 <title>비둘기 수색대</title>
 <meta name="claude:search" content="광장에 모이를 뿌려 비둘기를 모으고, 한 마리씩 잡아 3D로 얼굴을 정면으로 마주보며 목표 물건을 물고 있는 비둘기를 찾는 병맛 3D 브라우저 게임. 그림자와 금속 반사가 있는 실사풍 보도블록 광장. 비둘기가 너무 많으면 소리지르기 버튼으로 아저씨 목소리 아악을 내서 쫓아낸다. 소리를 켜고 하는 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,8 +46,9 @@ h1,h2,.big{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400
 .lang:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .fig{position:relative;height:clamp(400px,66vh,700px);background:#8c8476;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;display:block}
-.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;font-family:"Black Han Sans",sans-serif;font-size:clamp(16px,5vw,24px);max-width:94%;text-align:center;color:#fff;-webkit-text-stroke:5px #000a;paint-order:stroke fill;white-space:normal;text-wrap:balance;animation:up 1.4s ease-out forwards;z-index:1}
+.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;font-family:"Black Han Sans",sans-serif;font-size:clamp(16px,5vw,24px);max-width:94%;text-align:center;color:#fff;-webkit-text-stroke:5px #000a;paint-order:stroke fill;white-space:normal;text-wrap:balance;animation:up 1.4s ease-out forwards;z-index:5}
 .toast.big{font-size:clamp(48px,10vw,88px)}
+.toast.pill{top:auto;bottom:18px;transform:translateX(-50%);background:#1d2430eb;-webkit-text-stroke:0;padding:10px 18px;border-radius:999px;font-size:16px;white-space:nowrap}
 @keyframes up{0%{opacity:0;margin-top:20px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-30px}}
 .fig.quake{animation:quake .55s linear}
 @keyframes quake{0%,100%{transform:none}10%{transform:translate(-9px,4px)}20%{transform:translate(8px,-6px)}30%{transform:translate(-7px,-3px)}40%{transform:translate(6px,5px)}55%{transform:translate(-4px,2px)}70%{transform:translate(3px,-2px)}85%{transform:translate(-1px,1px)}}
@@ -76,6 +89,7 @@ button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:10px;margin-top:12px}.row button{flex:1}
 .ok{background:#2f9e5b;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:clamp(16px,4.6vw,20px)}
 .no{background:var(--slate);color:var(--slate-ink)}
+.card .share{width:100%;margin:4px 0 10px;background:var(--slate);color:var(--slate-ink);font-family:"Black Han Sans",sans-serif;font-size:18px}
 .foot{padding:14px max(3vw,12px) 28px;font-size:14px;color:var(--muted);max-width:900px}
 @media(max-width:600px){.hud{padding:6px 10px;gap:6px 12px}.hud h1{display:none}.target img{width:36px;height:36px}.stat{font-size:20px}.yell{flex:1}.card{padding:14px}.bar{padding:8px 10px}.bar .note{display:none}}
 @media(orientation:portrait) and (max-width:900px){
@@ -119,6 +133,7 @@ button:disabled{opacity:.5;cursor:default}
     <h2 id="endTitle">수색 종료</h2>
     <p class="big" style="font-size:clamp(36px,12vw,52px);margin:6px 0" id="endScore">0마리</p>
     <p class="muted" id="endBest"></p>
+    <button class="share" id="shareBtn" type="button" data-i18n="share">결과 공유하기</button>
     <button class="go" id="againBtn" data-i18n="again">한 번 더</button>
   </div></div>
 </div>
@@ -138,7 +153,7 @@ const STR={ko:{title:'비둘기 수색대',wanted:'수배 물건',found:'찾음'
  sound:'소리를 켜고 플레이하세요<small>게임을 훨씬 더 재미있게 즐길 수 있어요</small>',intro:'광장 어딘가에 수배 물건을 물고 다니는 비둘기가 있다.',
  r1:'바닥을 눌러 <b>모이</b>를 뿌리면 비둘기가 몰려온다.',r2:'비둘기를 눌러 <b>잡고</b>, 얼굴을 정면으로 마주보며 뭘 물었는지 확인.',r3:'꽉 차서 더 안 오면 <b>소리지르기</b> 버튼(또는 스페이스바)으로 "아악~" 쫓아낸다.',
  rules:'60초. 찾을 때마다 +5초, 엉뚱한 비둘기를 범인으로 지목하면 -3초.',loading:'광장 준비 중…',start:'수색 시작',fail3d:'3D 엔진을 불러오지 못했어요. 새로고침해 주세요.',
- checking:'신원 확인 중',letgo:'놓아주기',gotcha:'이 녀석이다!',endT:'수색 종료',endZero:'한 마리도 못 잡았다…',again:'한 번 더',best:'내 최고 기록: ',yell:'소리지르기',micOn:'마이크 켜짐',
+ checking:'신원 확인 중',letgo:'놓아주기',gotcha:'이 녀석이다!',endT:'수색 종료',endZero:'한 마리도 못 잡았다…',again:'한 번 더',share:'결과 공유하기',copied:'링크를 복사했어요!',copyFail:'복사하지 못했어요',best:'내 최고 기록: ',yell:'소리지르기',micOn:'마이크 켜짐',
  note:'비둘기가 너무 많으면 소리지르기! PC에서는 스페이스바도 돼요.',micTry:'크게 "아악!" 하고 질러 보세요. 버튼도 계속 쓸 수 있어요.',micFail:'마이크를 쓸 수 없어요. 소리지르기 버튼(또는 스페이스바)을 누르면 아저씨가 대신 질러 드려요.',
  full:'자리가 없다구구… 소리질러 정리!',miss:'앗, 놓쳤다! 푸드덕…',catch:'검거! +5초',has:'부리에 뭔가 물고 있다. 수배 물건이 맞나?',none:'아무것도 안 물었다. 그냥 배고픈 비둘기.',
  foot:'3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요.'},
@@ -146,7 +161,7 @@ en:{title:'Pigeon Recon',wanted:'Wanted',found:'Found',timeleft:'Time',canvas:'3
  sound:'Turn your sound on<small>The game is way more fun with it</small>',intro:'Somewhere in this plaza, a pigeon is carrying a wanted item.',
  r1:'Tap the ground to scatter <b>seeds</b> and the pigeons flock in.',r2:'Tap a pigeon to <b>grab</b> it, look it in the face and check its beak.',r3:'Too crowded? Hit <b>Scream</b> (or Space) and "AAAH!" them away.',
  rules:'60 seconds. +5s for every catch, -3s for accusing the wrong pigeon.',loading:'Setting up the plaza…',start:'Start search',fail3d:'Couldn\'t load the 3D engine. Please refresh.',
- checking:'ID check',letgo:'Let go',gotcha:'It\'s this one!',endT:'Search over',endZero:'Didn\'t catch a single one…',again:'Again',best:'My best: ',yell:'Scream',micOn:'Mic on',
+ checking:'ID check',letgo:'Let go',gotcha:'It\'s this one!',endT:'Search over',endZero:'Didn\'t catch a single one…',again:'Again',share:'Share result',copied:'Link copied!',copyFail:'Couldn\'t copy',best:'My best: ',yell:'Scream',micOn:'Mic on',
  note:'Too many pigeons? Scream! On PC, Space works too.',micTry:'Go on, yell "AAAH!" The button still works too.',micFail:'Can\'t use the mic. Press Scream (or Space) and the old man will yell for you.',
  full:'No room, coo… Scream to clear them out!',miss:'Oops, it got away! Flap flap…',catch:'Busted! +5s',has:'It\'s holding something. Is that the wanted item?',none:'Nothing in its beak. Just a hungry pigeon.',
  foot:'3D version. The feathers, neck, eyes, beak and feet use photo textures; all sounds are synthesized in the browser.'}};
@@ -397,6 +412,13 @@ function resize(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;R.
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 
 function faceText(p){$('who').textContent=LANG==='en'?`${TITLES_EN[p.ti]} ${GIV_EN[p.gi]} ${FAM_EN[p.fi]}`:`${TITLES[p.ti]} ${FAM[p.fi]}${GIV[p.gi]}`;$('what').textContent=p.item?L('has'):L('none')}
+const GAME_URL='https://simsim-pigeon-recon.vercel.app/';
+function shareText(n){return LANG==='en'?(n?`I busted ${n} wanted pigeon${n===1?'':'s'} in Pigeon Recon! 🕊️ Can you beat me?`:'Caught zero pigeons in Pigeon Recon… 🕊️ Can you do better?'):(n?`비둘기 수색대에서 수배 비둘기 ${n}마리 검거! 🕊️ 너도 광장에서 찾아봐`:'비둘기 수색대에서 한 마리도 못 잡았다… 🕊️ 너는 찾을 수 있을까?')}
+async function shareResult(){const url=GAME_URL+(LANG==='en'?'?lang=en':''),text=shareText(score);
+ /* 폰·태블릿(터치)만 기기 공유 창, PC는 바로 복사 */
+ const mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||matchMedia('(pointer:coarse)').matches;
+ if(mobile&&navigator.share){try{await navigator.share({title:L('title'),text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+'\n\n'+url);toast(L('copied'),false,'pill')}catch(e){toast(L('copyFail'),false,'pill')}}
 let lastBest=0;function endText(){$('endScore').textContent=countTxt(score);$('endTitle').textContent=score?L('endT'):L('endZero');$('endBest').textContent=L('best')+countTxt(lastBest)}
 i18nHook=()=>{if(target&&target.k&&$('tName').textContent!=='-')$('tName').textContent=itemName(target);if(held)faceText(held);if(!$('endOv').hidden)endText();const sb=$('startBtn');if(!sb.disabled)sb.textContent=L('start')};
 function newTarget(){const prev=target;do target=pick(ITEMS);while(target===prev);sinceTarget=0;needTarget=6+Math.floor(Math.random()*5);$('tName').textContent=itemName(target);$('tIcon').src=target.icon||''}
@@ -414,7 +436,7 @@ function throwFeed(x,z){for(let i=0;i<16;i++){if(feed.length>500)break;const a=r
  snd.toss();const n=pigeons.filter(p=>p.state!=='out').length,room=MAXP()-n;
  if(room<=0){toast(L('full'));return}
  const k=Math.min(room,4+Math.floor(Math.random()*5));for(let i=0;i<k;i++)setTimeout(()=>running&&spawn(x,z),i*rnd(60,160));setTimeout(()=>snd.flap(.7,13,.18),300)}
-function toast(t,big){const d=document.createElement('div');d.className='toast'+(big?' big':'');d.textContent=t;fig.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function toast(t,big,cls){const d=document.createElement('div');d.className='toast'+(big?' big':'')+(cls?' '+cls:'');d.textContent=t;fig.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function eat(f){const i=feed.indexOf(f);if(i>=0){feed.splice(i,1);scene.remove(f)}}
 function clearFeed(){feed.forEach(f=>scene.remove(f));feed=[]}
 function removeP(p){scene.remove(p.m.g);pigeons=pigeons.filter(q=>q!==p)}
@@ -590,7 +612,7 @@ function start(){ensureAudio();lift=null;pigeons.forEach(p=>scene.remove(p.m.g))
  $('startOv').hidden=$('endOv').hidden=$('faceOv').hidden=true;for(let i=0;i<4;i++)spawn(rnd(-4,4),rnd(-2,3))}
 function end(){running=false;lift=null;closeFace();let best=0;try{best=+localStorage.getItem('pigeon-best')||0;if(score>best){localStorage.setItem('pigeon-best',score);best=score}}catch(e){best=Math.max(best,score)}
  lastBest=best;endText();$('endOv').hidden=false;$('againBtn').focus()}
-$('startBtn').onclick=start;$('againBtn').onclick=start;
+$('shareBtn').onclick=shareResult;$('startBtn').onclick=start;$('againBtn').onclick=start;
 function hud(){$('time').textContent=Math.ceil(timeLeft);$('score').textContent=score;$('timeBox').classList.toggle('low',running&&timeLeft<10)}
 function loop(ms){const t=ms/1000,dt=Math.min(.05,t-(last||t));last=t;step(dt,t);R.render(scene,cam);if(held&&cp)renderShot(t,dt);hud();requestAnimationFrame(loop)}
 addEventListener('resize',()=>held&&sizeShot());
