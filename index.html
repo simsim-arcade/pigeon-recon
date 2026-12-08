@@ -90,6 +90,8 @@ button:disabled{opacity:.5;cursor:default}
 .ok{background:#2f9e5b;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:clamp(16px,4.6vw,20px)}
 .no{background:var(--slate);color:var(--slate-ink)}
 .card .share{width:100%;margin:4px 0 10px;background:var(--slate);color:var(--slate-ink);font-family:"Black Han Sans",sans-serif;font-size:18px}
+.home{display:block;flex:none;margin:10px auto 0;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.home[hidden]{display:none}
 .foot{padding:14px max(3vw,12px) 28px;font-size:14px;color:var(--muted);max-width:900px}
 @media(max-width:600px){.hud{padding:6px 10px;gap:6px 12px}.hud h1{display:none}.target img{width:36px;height:36px}.stat{font-size:20px}.yell{flex:1}.card{padding:14px}.bar{padding:8px 10px}.bar .note{display:none}}
 @media(orientation:portrait) and (max-width:900px){
@@ -122,6 +124,7 @@ button:disabled{opacity:.5;cursor:default}
     </ol>
     <p class="muted" data-i18n="rules">60초. 찾을 때마다 +5초, 엉뚱한 비둘기를 범인으로 지목하면 -3초.</p>
     <button class="go" id="startBtn" disabled>광장 준비 중…</button>
+    <a class="home" href="https://simsim-puri.vercel.app/" data-i18n="home" hidden>심심풀이닷컴에서 다른 게임 하기</a>
   </div></div>
   <div class="ov" id="faceOv" hidden><div class="card">
     <div class="shot" id="shot"><span class="tag" data-i18n="checking">신원 확인 중</span></div>
@@ -135,6 +138,7 @@ button:disabled{opacity:.5;cursor:default}
     <p class="muted" id="endBest"></p>
     <button class="share" id="shareBtn" type="button" data-i18n="share">결과 공유하기</button>
     <button class="go" id="againBtn" data-i18n="again">한 번 더</button>
+    <a class="home" href="https://simsim-puri.vercel.app/" data-i18n="home" hidden>심심풀이닷컴에서 다른 게임 하기</a>
   </div></div>
 </div>
 <div class="bar">
@@ -153,7 +157,7 @@ const STR={ko:{title:'비둘기 수색대',wanted:'수배 물건',found:'찾음'
  sound:'소리를 켜고 플레이하세요<small>게임을 훨씬 더 재미있게 즐길 수 있어요</small>',intro:'광장 어딘가에 수배 물건을 물고 다니는 비둘기가 있다.',
  r1:'바닥을 눌러 <b>모이</b>를 뿌리면 비둘기가 몰려온다.',r2:'비둘기를 눌러 <b>잡고</b>, 얼굴을 정면으로 마주보며 뭘 물었는지 확인.',r3:'꽉 차서 더 안 오면 <b>소리지르기</b> 버튼(또는 스페이스바)으로 "아악~" 쫓아낸다.',
  rules:'60초. 찾을 때마다 +5초, 엉뚱한 비둘기를 범인으로 지목하면 -3초.',loading:'광장 준비 중…',start:'수색 시작',fail3d:'3D 엔진을 불러오지 못했어요. 새로고침해 주세요.',
- checking:'신원 확인 중',letgo:'놓아주기',gotcha:'이 녀석이다!',endT:'수색 종료',endZero:'한 마리도 못 잡았다…',again:'한 번 더',share:'결과 공유하기',copied:'링크를 복사했어요!',copyFail:'복사하지 못했어요',best:'내 최고 기록: ',yell:'소리지르기',micOn:'마이크 켜짐',
+ checking:'신원 확인 중',letgo:'놓아주기',gotcha:'이 녀석이다!',endT:'수색 종료',endZero:'한 마리도 못 잡았다…',again:'한 번 더',home:'🎮 심심풀이닷컴에서 다른 게임 하기',share:'결과 공유하기',copied:'링크를 복사했어요!',copyFail:'복사하지 못했어요',best:'내 최고 기록: ',yell:'소리지르기',micOn:'마이크 켜짐',
  note:'비둘기가 너무 많으면 소리지르기! PC에서는 스페이스바도 돼요.',micTry:'크게 "아악!" 하고 질러 보세요. 버튼도 계속 쓸 수 있어요.',micFail:'마이크를 쓸 수 없어요. 소리지르기 버튼(또는 스페이스바)을 누르면 아저씨가 대신 질러 드려요.',
  full:'자리가 없다구구… 소리질러 정리!',miss:'앗, 놓쳤다! 푸드덕…',catch:'검거! +5초',has:'부리에 뭔가 물고 있다. 수배 물건이 맞나?',none:'아무것도 안 물었다. 그냥 배고픈 비둘기.',
  foot:'3D 버전이에요. 비둘기 깃털, 목, 눈, 부리, 발은 실사 텍스처 시트에서 잘라 쓴 사진 텍스처예요. 효과음은 녹음 파일 없이 브라우저에서 합성한 소리예요.'},
@@ -161,13 +165,15 @@ en:{title:'Pigeon Recon',wanted:'Wanted',found:'Found',timeleft:'Time',canvas:'3
  sound:'Turn your sound on<small>The game is way more fun with it</small>',intro:'Somewhere in this plaza, a pigeon is carrying a wanted item.',
  r1:'Tap the ground to scatter <b>seeds</b> and the pigeons flock in.',r2:'Tap a pigeon to <b>grab</b> it, look it in the face and check its beak.',r3:'Too crowded? Hit <b>Scream</b> (or Space) and "AAAH!" them away.',
  rules:'60 seconds. +5s for every catch, -3s for accusing the wrong pigeon.',loading:'Setting up the plaza…',start:'Start search',fail3d:'Couldn\'t load the 3D engine. Please refresh.',
- checking:'ID check',letgo:'Let go',gotcha:'It\'s this one!',endT:'Search over',endZero:'Didn\'t catch a single one…',again:'Again',share:'Share result',copied:'Link copied!',copyFail:'Couldn\'t copy',best:'My best: ',yell:'Scream',micOn:'Mic on',
+ checking:'ID check',letgo:'Let go',gotcha:'It\'s this one!',endT:'Search over',endZero:'Didn\'t catch a single one…',again:'Again',home:'🎮 More silly games',share:'Share result',copied:'Link copied!',copyFail:'Couldn\'t copy',best:'My best: ',yell:'Scream',micOn:'Mic on',
  note:'Too many pigeons? Scream! On PC, Space works too.',micTry:'Go on, yell "AAAH!" The button still works too.',micFail:'Can\'t use the mic. Press Scream (or Space) and the old man will yell for you.',
  full:'No room, coo… Scream to clear them out!',miss:'Oops, it got away! Flap flap…',catch:'Busted! +5s',has:'It\'s holding something. Is that the wanted item?',none:'Nothing in its beak. Just a hungry pigeon.',
  foot:'3D version. The feathers, neck, eyes, beak and feet use photo textures; all sounds are synthesized in the browser.'}};
 const ITEM_EN={gring:'Gold ring',sring:'Silver ring',key:'Key',fries:'French fries',bread:'Slice of bread',teeth:'Dentures',lotto:'Winning lotto ticket',sock:'Lonely sock',pod:'One wireless earbud'};
 let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q)return q.startsWith('ko')?'ko':'en';const v=localStorage.getItem('pigeon-lang');if(v)return v}catch(e){}return (navigator.language||'ko').startsWith('ko')?'ko':'en'})();
 const L=k=>STR[LANG][k]??STR.ko[k];
+/* 게임 주소로 바로 들어왔을 때만 심심풀이닷컴 링크를 보여 줌(사이트 안 iframe에서는 숨김) */
+{let top=true;try{top=window.self===window.top}catch(e){top=false}document.querySelectorAll('.home').forEach(a=>a.hidden=!top)}
 const itemName=it=>LANG==='en'?ITEM_EN[it.k]:it.name;
 const countTxt=n=>LANG==='en'?n+(n===1?' pigeon':' pigeons'):n+'마리';
 const wrongTxt=it=>LANG==='en'?`Nope, that's the ${itemName(it).toLowerCase()}… -3s`:`그건 ${it.name}잖아… -3초`;
