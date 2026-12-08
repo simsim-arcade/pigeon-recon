@@ -281,7 +281,7 @@ function makePigeon(o,hd){const g=new T.Group();
  const legs=[1,-1].map(s=>{const l=new T.Group();l.position.set(.02,.17,s*.05);g.add(l);l.add(mesh(G.cyl,RM.feet,[.013,.17,.013],[0,-.085,0]));
   [[-.45,.07],[0,.085],[.45,.07],[Math.PI,.05]].forEach(([a,len])=>{const t=new T.Group();t.position.set(.0,-.168,0);t.rotation.y=a;l.add(t);t.add(mesh(toeGeo,RM.feet,[len,.008,.008],null,null,false));if(hd)t.add(mesh(clawGeo,PM.claw,[.018,.004,.004],[len,0,0],null,false))});return l});
  const hit=new T.Mesh(G.sph,hitMat);hit.scale.setScalar(.5);hit.position.set(.05,.35,0);g.add(hit);
- if(o.item){const it=makeItem(o.item.k);it.scale.setScalar(.102);it.rotation.y=Math.PI/2;anchor.add(it)}
+ if(o.item){const it=makeItem(o.item.k);it.scale.setScalar(.112);it.rotation.y=Math.PI/2;anchor.add(it)}
  if(!hd)g.traverse(m=>{if(m.isMesh&&m.geometry!==bodyGeo)m.castShadow=false});
  return {g,neck,head,fold,fly,legs,hit,pick:[bodyM,neckM,headM]}}
 
